@@ -176,6 +176,13 @@ dialog .row{align-items:flex-end}
 .dlg-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--wool);color:#fff;padding:12px 18px;border-radius:99px;font-size:.95rem;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 24px -6px rgba(0,0,0,.3)}
 .spin{padding:80px 0;text-align:center;color:var(--muted)}
+.song-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:none;padding:10px 0;border-top:1px solid var(--line);min-height:56px}
+.song-row:first-child{border-top:none;padding-top:0}
+.song-ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--plum-soft);color:var(--plum-ink);display:flex;align-items:center;justify-content:center}
+.song-row:hover .song-ic{background:var(--plum);color:#fff}
+.song-tx{min-width:0;display:flex;flex-direction:column}
+.song-tx b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-tx small{color:var(--muted);font-size:.85rem}
 .music{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .music[hidden]{display:none}
 .music-panel{width:min(340px,calc(100vw - 32px));border-radius:14px;overflow:hidden;background:var(--wool);box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
@@ -278,6 +285,7 @@ const T = {
     deleteQ:'Esborrar la visita de {nom}?', deleted:'Visita esborrada.',
     demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
     draftBanner:"ESBORRANY de proves: les dades són d'exemple i només es guarden en aquest mòbil. Prova-ho tot, també Administració.", draftReset:"Reiniciar l'exemple",
+    recSong:"Una cançó que et recordi a ell (opcional)", recSongPh:"Enllaç de Spotify o títol i grup", songsTitle:"Cançons que li recorden", songsEmpty:"Quan t'apuntis, pots recomanar una cançó que et recordi a ell.", songBy:"Recomanada per {nom}", songSpotify:"Cançó de Spotify", xlsSong:"Cançó",
     musicBtn:"Música", musicHide:"Amagar", songLabel:"Cançó (enllaç de Spotify)", songHelp:"A Spotify, toca Compartir › Copiar enllaç i enganxa'l aquí. Deixa-ho buit per no posar música.", songErr:"Aquest enllaç de Spotify no és vàlid.",
     suggBtn:"Suggereix una millora", suggTitle:"Què milloraries?", suggText:"Explica què canviaries, afegiries o treuries", suggTextPh:"Ex.: voldria poder veure qui ha vingut el mes passat", suggName:"El teu nom (opcional)", suggSend:"Enviar suggeriment", suggThanks:"Gràcies! Ho hem rebut.", suggErr:"Escriu què milloraries.", suggWhere:"Pantalla: {p}",
     err:'Hi ha hagut un error. Torna-ho a provar.', offline:'Sense connexió.',
@@ -329,6 +337,7 @@ const T = {
     deleteQ:'¿Borrar la visita de {nom}?', deleted:'Visita borrada.',
     demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
     draftBanner:"BORRADOR de prueba: los datos son de ejemplo y solo se guardan en este móvil. Pruébalo todo, también Administración.", draftReset:"Reiniciar el ejemplo",
+    recSong:"Una canción que te recuerde a él (opcional)", recSongPh:"Enlace de Spotify o título y grupo", songsTitle:"Canciones que le recuerdan", songsEmpty:"Cuando te apuntes, puedes recomendar una canción que te recuerde a él.", songBy:"Recomendada por {nom}", songSpotify:"Canción de Spotify", xlsSong:"Canción",
     musicBtn:"Música", musicHide:"Ocultar", songLabel:"Canción (enlace de Spotify)", songHelp:"En Spotify, toca Compartir › Copiar enlace y pégalo aquí. Déjalo vacío para no poner música.", songErr:"Este enlace de Spotify no es válido.",
     suggBtn:"Sugiere una mejora", suggTitle:"¿Qué mejorarías?", suggText:"Explica qué cambiarías, añadirías o quitarías", suggTextPh:"Ej.: me gustaría ver quién vino el mes pasado", suggName:"Tu nombre (opcional)", suggSend:"Enviar sugerencia", suggThanks:"¡Gracias! Lo hemos recibido.", suggErr:"Escribe qué mejorarías.", suggWhere:"Pantalla: {p}",
     err:'Ha habido un error. Vuelve a intentarlo.', offline:'Sin conexión.',
@@ -387,7 +396,9 @@ function sampleDemoData() {
   const put = (i, h, n, nom, p, rel) => { const d = add(i); db.visites[`${d}_${h}_${n}`] = { data: d, hora: h, n, uid: 'x' + nom, nom, persones: p, relacio: rel || 'amic', comentari: '' }; };
   put(-6, 17, 0, 'Laia', 2, 'familia'); put(-5, 18, 0, 'Pere', 1); put(-3, 16, 0, 'Marta', 1); put(-2, 17, 0, 'Laia', 1, 'familia'); put(-1, 18, 0, 'Pere', 1);
   put(1, 16, 0, 'Marta', 1); put(1, 16, 1, 'Jordi', 2); put(1, 17, 0, 'Núria', 1, 'familia'); put(1, 17, 1, 'Oriol', 1); put(1, 18, 0, 'Carla', 3);
-  put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'feina');
+  put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'altres');
+  const song = (i, h, n, c) => { db.visites[`${add(i)}_${h}_${n}`].canco = c; };
+  song(-6, 17, 0, 'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv'); song(-3, 16, 0, 'Bruce Springsteen - Thunder Road'); song(1, 18, 0, 'Els Pets - Bon dia');
   const fb = (i, h, nom, val, nota) => { const d = add(i), k = `${d}_${h}_0`; db.feedback[k] = { uid: 'x' + nom, data: d, hora: h, nom, valoracio: val, nota }; if (val !== 'cansat') db.alegries[k] = { data: d }; };
   fb(-6, 17, 'Laia', 'molt_be', 'Ha rigut molt amb les fotos'); fb(-5, 18, 'Pere', 'be', ''); fb(-2, 17, 'Laia', 'cansat', 'Estava una mica adormit');
   db.dies[add(4)] = { bloquejat: true }; db.dies[add(2)] = { nota: 'Avui està una mica cansat: visites curtes, si us plau.' };
@@ -683,6 +694,7 @@ const IC = {
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   refresh:'<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/>', check:'<path d="M5 12l5 5L20 7"/>',
   music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  play:'<path d="M8 5v14l11-7z"/>', search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>', chart:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
   sortUp:'<path d="M8 14l4-4 4 4"/>', sortDown:'<path d="M8 10l4 4 4-4"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
 };
@@ -705,8 +717,9 @@ function syncMusic() {
   const panel = box.querySelector('.music-panel'), btn = box.querySelector('.music-btn');
   btn.querySelector('span').textContent = panel.hidden ? t('musicBtn') : t('musicHide');
   btn.setAttribute('aria-label', panel.hidden ? t('musicBtn') : t('musicHide'));
+  // Només canviem la cançó si l'admin ha canviat la principal (no trepitgem la que algú ha triat)
   const fr = panel.querySelector('iframe');
-  if (fr && fr.dataset.src !== src) { fr.src = src; fr.dataset.src = src; }
+  if (box.dataset.cfg !== src) { if (fr && box.dataset.cfg) { fr.src = src; fr.dataset.src = src; } box.dataset.cfg = src; }
 }
 function toggleMusic(open) {
   const box = document.getElementById('music'); if (!box) return;
@@ -793,7 +806,7 @@ function viewJoin(err = '') {
 function viewMain() {
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(false);
   let right = feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
-  right += myVisitsBlock() + installBlock();
+  right += myVisitsBlock() + songsBlock() + installBlock();
   return shell() + `<main class="page"><div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
 
@@ -844,6 +857,34 @@ function monthGrid(admin) {
 function installBlock() {
   if (isStandalone) return '';
   return `<div class="panel install" style="margin-top:14px">${ic('phone', 'lg')}<div><b>${esc(t('install'))}</b><p class="fine" style="margin-top:4px">${esc(isIOS ? t('iosInstall') : t('installAndroid'))}</p></div></div>`;
+}
+
+// ---------- Cançons que li recorden (recomanades en apuntar-se) ----------
+const songTitles = {};
+function songTitle(txt) {
+  const src = spotifyEmbed(txt);
+  if (!src) return txt;
+  if (songTitles[txt] === undefined) {
+    songTitles[txt] = null;
+    fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent(txt)).then(r => r.json())
+      .then(d => { songTitles[txt] = d.title || t('songSpotify'); render(); }).catch(() => { songTitles[txt] = t('songSpotify'); });
+  }
+  return songTitles[txt] || t('songSpotify');
+}
+function songsBlock() {
+  const list = S.visites.filter(v => v.canco).sort((a, b) => (b.data + pad(b.hora)).localeCompare(a.data + pad(a.hora))).slice(0, 15);
+  let html = `<h2 class="sec-h" style="margin-top:22px">${ic('music')}${esc(t('songsTitle'))}</h2><div class="panel">`;
+  if (!list.length) return html + `<p class="muted">${esc(t('songsEmpty'))}</p></div>`;
+  return html + list.map(v => `<button class="song-row" data-act="playSong" data-song="${esc(v.canco)}">
+      <span class="song-ic">${ic(spotifyEmbed(v.canco) ? 'play' : 'search')}</span>
+      <span class="song-tx"><b>${esc(songTitle(v.canco))}</b><small>${esc(t('songBy', { nom: v.uid === S.me.uid ? t('you').toLowerCase() : v.nom }))}</small></span></button>`).join('') + `</div>`;
+}
+function playSong(txt) {
+  const src = spotifyEmbed(txt);
+  if (!src) { window.open('https://open.spotify.com/search/' + encodeURIComponent(txt), '_blank', 'noopener'); return; }
+  toggleMusic(true);
+  const fr = document.querySelector('#music iframe');
+  if (fr && fr.dataset.src !== src) { fr.src = src; fr.dataset.src = src; }
 }
 
 function myVisitsBlock() {
@@ -996,7 +1037,7 @@ function rsTableBody() {
     .sort((a, b) => key(a).localeCompare(key(b)) * R.sort.dir);
   if (!rows.length) return `<tr><td colspan="8" class="muted">${esc(t('rsNone'))}</td></tr>`;
   return rows.map(r => `<tr><td class="nw">${parseYmd(r.data).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' })} <span class="muted cap">${esc(weekday(r.data).slice(0, 3))}</span></td><td class="nw">${slotLabel(r.hora)}</td>
-    <td>${esc(r.nom)}</td><td class="nw">${esc(r.tel)}</td><td>${r.persones}</td><td>${esc(relLabel(r.relacio))}</td><td>${fbChip(r.fb)}</td><td>${esc([r.comentari, r.fbNota].filter(Boolean).join(' · '))}</td></tr>`).join('');
+    <td>${esc(r.nom)}</td><td class="nw">${esc(r.tel)}</td><td>${r.persones}</td><td>${esc(relLabel(r.relacio))}</td><td>${fbChip(r.fb)}</td><td>${esc([r.comentari, r.fbNota].filter(Boolean).join(' · '))}${r.canco ? `<div class="muted" style="margin-top:2px">${ic('music')} ${esc(songTitle(r.canco))}</div>` : ''}</td></tr>`).join('');
 }
 function rsHead(k, label) {
   const R = S.resum, on = R.sort.k === k;
@@ -1117,6 +1158,7 @@ function bookDlg(d, h) {
       <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(6)}</select></div>
       <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
         ${['familia','amic','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
+      <label for="bsong">${esc(t('recSong'))}</label><input id="bsong" name="canco" type="text" maxlength="200" placeholder="${esc(t('recSongPh'))}">
       <label for="bc">${esc(t('comment'))}</label><textarea id="bc" name="comentari" maxlength="300" placeholder="${esc(t('commentPh'))}"></textarea>
       <div class="err" id="bookErr"></div>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('confirm'))}</button></div>
@@ -1128,7 +1170,9 @@ function bookDlg(d, h) {
     const btn = f.querySelector('[type=submit]'); btn.disabled = true;
     const nom = (S.contacte && S.contacte.nom) || '—';
     try {
-      await S.db.reservar({ data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() }, S.config.capacitat || 1);
+      const vdata = { data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() };
+      const canco = f.canco.value.trim(); if (canco) vdata.canco = canco;
+      await S.db.reservar(vdata, S.config.capacitat || 1);
       S.justBooked = { d, h, at: Date.now() }; closeDlg(); toast(t('booked')); render(); setTimeout(render, 1700);
     } catch (er) {
       console.warn(er);
@@ -1193,6 +1237,7 @@ document.addEventListener('click', async e => {
     else if (act === 'selDay') { S.selDay = el.dataset.d; render(); }
     else if (act === 'sugg') suggDlg();
     else if (act === 'music') toggleMusic();
+    else if (act === 'playSong') playSong(el.dataset.song);
     else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }
     else if (act === 'tab') { S.admTab = el.dataset.t; if (S.admTab === 'sum' && !S.resum) { S.resum = rsDefaults(); loadResum(); } render(); }
     else if (act === 'rsSort') { const k = el.dataset.k; S.resum.sort = { k, dir: S.resum.sort.k === k ? -S.resum.sort.dir : 1 }; render(); }
@@ -1293,10 +1338,10 @@ async function exportExcel(from, to) {
     [t('xlsDate')]: parseYmd(v.data).toLocaleDateString(locale()), [t('xlsDay')]: weekday(v.data), [t('xlsSlot')]: slotLabel(v.hora),
     [t('xlsName')]: v.nom, [t('xlsPhone')]: (contacts[v.uid] || {}).telefon || '', [t('xlsPeople')]: v.persones,
     [t('xlsRel')]: relLabel(v.relacio), [t('xlsComment')]: v.comentari || '',
-    [t('xlsFb')]: (fbs[v.id] && fbs[v.id].valoracio) ? t('fb_' + fbs[v.id].valoracio) : '', [t('xlsFbNote')]: (fbs[v.id] && fbs[v.id].nota) || ''
+    [t('xlsFb')]: (fbs[v.id] && fbs[v.id].valoracio) ? t('fb_' + fbs[v.id].valoracio) : '', [t('xlsFbNote')]: (fbs[v.id] && fbs[v.id].nota) || '', [t('xlsSong')]: v.canco || ''
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 24 }, { wch: 15 }, { wch: 9 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 40 }];
+  ws['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 24 }, { wch: 15 }, { wch: 9 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 40 }, { wch: 40 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Visites');
   const name = `visites_${from}_${to}.xlsx`;
   const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
