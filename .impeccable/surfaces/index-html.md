@@ -17,6 +17,6 @@ STORY: The visitor sees how many people have kept him company this week, underst
 
 FIRST VIEWPORT: Aubergine header with the photo framed in a ring of yarn colours, title, welcome message and the week's companionship count. Below, the month as a blanket of squares (7 columns, prev/next arrows). Below that, the selected day's slots with names and the "M'hi apunto" action.
 
-FORM: assigned candidate 5 of 7 (crochet blanket), seed:cad23346f00c4133. Signature move: each booked group adds a coloured ring to its day square; your booking stitches its cherry ring in with a drawn-stroke animation.
+FORM: assigned candidate 5 of 7 (crochet blanket), seed:cad23346f00c4133. Signature move: the day square gains coloured rings as it fills (mustard, then teal, then plum, one per third of the day's capacity; a full day becomes a solid aubergine square); your days carry a dashed cherry stitch ring, drawn in with a stroke animation the moment you book. Deviation, recorded: one ring per group was replaced by thirds because a day holds up to 8 groups (4 slots x 2), which cannot read as rings on a phone-sized square.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
