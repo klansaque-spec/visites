@@ -371,7 +371,7 @@ const dayLabel = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long',
 const weekday = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long' });
 const slotLabel = h => `${pad(h)}:00–${pad(h+1)}:00`;
 
-const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:2, hores:[16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv' };
+const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:4, hores:[16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv' };
 
 // Reproductor oficial de Spotify (Spotify té els drets; sense compte se'n sent un fragment)
 function spotifyEmbed(url) {
