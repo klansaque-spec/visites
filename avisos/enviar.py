@@ -38,12 +38,27 @@ DIES = {
 }
 
 
+def carregar_clau(text):
+    """Llegeix el JSON del compte de servei i repara la clau privada si s'ha
+    desfet en copiar-la (salts de línia perduts o convertits en text)."""
+    import re
+    sa = json.loads(text.strip())
+    pk = sa.get("private_key", "").replace(chr(92) + "n", chr(10))
+    m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", pk, re.S)
+    if m:
+        body = re.sub(r"[^A-Za-z0-9+/=]", "", m.group(2))
+        rows = "\n".join(body[i:i + 64] for i in range(0, len(body), 64))
+        pk = f"-----BEGIN {m.group(1)}-----\n{rows}\n-----END {m.group(1)}-----\n"
+    sa["private_key"] = pk
+    return sa
+
+
 def hh(h):
     return f"{h:02d}:00"
 
 
 def main():
-    firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ["FIREBASE_SA"])))
+    firebase_admin.initialize_app(credentials.Certificate(carregar_clau(os.environ["FIREBASE_SA"])))
     db = firestore.client()
     now = datetime.now(TZ)
     avui = now.date()
