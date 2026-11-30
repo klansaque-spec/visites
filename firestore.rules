@@ -136,6 +136,18 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Cançons que li recorden: qualsevol convidat en pot recomanar; l'autor o un admin la poden esborrar.
+    match /cancons/{id} {
+      allow read: if canRead();
+      allow create: if canRead() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'canco', 'nota', 'creat'])
+        && request.resource.data.canco is string && request.resource.data.canco.size() > 0 && request.resource.data.canco.size() <= 200
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 60
+        && (!('nota' in request.resource.data) || (request.resource.data.nota is string && request.resource.data.nota.size() <= 300));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+    }
+
     match /tokens/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid

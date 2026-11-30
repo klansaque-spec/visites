@@ -184,6 +184,13 @@ dialog .row{align-items:flex-end}
 .pres-btn{min-height:36px;font-size:.82rem;padding:6px 12px}
 .tag .seen-btn{opacity:.55}
 .tag .seen-btn.on{opacity:1;color:var(--teal-ink)}
+.song-line{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+.song-line:first-child{border-top:none}
+.song-line .song-row{border-top:none;flex:1;min-width:0}
+.song-line:first-child .song-row{padding-top:0}
+.song-del{border:none;background:none;color:var(--muted);width:40px;height:40px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center}
+.song-del:hover{background:var(--ground);color:var(--ink)}
+.song-nota{display:block;font-size:.85rem;color:var(--plum-ink);margin-top:2px;font-style:normal}
 .song-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:none;padding:10px 0;border-top:1px solid var(--line);min-height:56px}
 .song-row:first-child{border-top:none;padding-top:0}
 .song-ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--plum-soft);color:var(--plum-ink);display:flex;align-items:center;justify-content:center}
@@ -293,7 +300,7 @@ const T = {
     deleteQ:'Esborrar la visita de {nom}?', deleted:'Visita esborrada.',
     demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
     draftBanner:"ESBORRANY de proves: les dades són d'exemple i només es guarden en aquest mòbil. Prova-ho tot, també Administració.", draftReset:"Reiniciar l'exemple",
-    recSong:"Una cançó que et recordi a ell (opcional)", recSongPh:"Enllaç de Spotify o títol i grup", songsTitle:"Cançons que li recorden", songsEmpty:"Quan t'apuntis, pots recomanar una cançó que et recordi a ell.", songBy:"Recomanada per {nom}", songSpotify:"Cançó de Spotify", xlsSong:"Cançó",
+    recSong:"Una cançó que et recordi a ell (opcional)", recSongPh:"Enllaç de Spotify o títol i grup", recSongBtn:"Recomana una cançó", recSongHint:"Una cançó que et faci pensar en ell. La veurà tothom qui té l'enllaç.", recSongLabel:"Cançó", recSongWhy:"Per què te'l recorda? (opcional)", recSongWhyPh:"Ex.: la cantàvem a tota veu als concerts", recSongSend:"Recomanar", recSongErr:"Escriu el títol o enganxa l'enllaç.", recSongThanks:"Gràcies per la cançó!", songDel:"Esborrar", songDelQ:"Vols esborrar aquesta cançó de la llista?", songsTitle:"Cançons que li recorden", songsEmpty:"Encara no hi ha cap cançó. Recomana'n una que et recordi a ell!", songBy:"Recomanada per {nom}", songSpotify:"Cançó de Spotify", xlsSong:"Cançó",
     weekendHours:"Franges de dissabte i diumenge", seenBy:"{nom} ho ha vist", willBe:"{nom} hi serà", btnSeen:"Marcar com a vista", btnWillBe:"Jo hi seré", btnWontBe:"Ja no hi seré",
     adminNotifTitle:"Avisos d'inscripcions", adminNotifDesc:"Rep un avís cada vegada que algú s'apunti (arriba en menys de 30 minuts).", adminFallback:"La família",
     musicBtn:"Música", musicHide:"Amagar", songLabel:"Cançó (enllaç de Spotify)", songHelp:"A Spotify, toca Compartir › Copiar enllaç i enganxa'l aquí. Deixa-ho buit per no posar música.", songErr:"Aquest enllaç de Spotify no és vàlid.",
@@ -347,7 +354,7 @@ const T = {
     deleteQ:'¿Borrar la visita de {nom}?', deleted:'Visita borrada.',
     demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
     draftBanner:"BORRADOR de prueba: los datos son de ejemplo y solo se guardan en este móvil. Pruébalo todo, también Administración.", draftReset:"Reiniciar el ejemplo",
-    recSong:"Una canción que te recuerde a él (opcional)", recSongPh:"Enlace de Spotify o título y grupo", songsTitle:"Canciones que le recuerdan", songsEmpty:"Cuando te apuntes, puedes recomendar una canción que te recuerde a él.", songBy:"Recomendada por {nom}", songSpotify:"Canción de Spotify", xlsSong:"Canción",
+    recSong:"Una canción que te recuerde a él (opcional)", recSongPh:"Enlace de Spotify o título y grupo", recSongBtn:"Recomienda una canción", recSongHint:"Una canción que te haga pensar en él. La verá todo el que tenga el enlace.", recSongLabel:"Canción", recSongWhy:"¿Por qué te lo recuerda? (opcional)", recSongWhyPh:"Ej.: la cantábamos a pleno pulmón en los conciertos", recSongSend:"Recomendar", recSongErr:"Escribe el título o pega el enlace.", recSongThanks:"¡Gracias por la canción!", songDel:"Borrar", songDelQ:"¿Quieres borrar esta canción de la lista?", songsTitle:"Canciones que le recuerdan", songsEmpty:"Todavía no hay ninguna canción. ¡Recomienda una que te recuerde a él!", songBy:"Recomendada por {nom}", songSpotify:"Canción de Spotify", xlsSong:"Canción",
     weekendHours:"Franjas de sábado y domingo", seenBy:"{nom} lo ha visto", willBe:"{nom} estará", btnSeen:"Marcar como vista", btnWillBe:"Estaré yo", btnWontBe:"Ya no estaré",
     adminNotifTitle:"Avisos de inscripciones", adminNotifDesc:"Recibe un aviso cada vez que alguien se apunte (llega en menos de 30 minutos).", adminFallback:"La familia",
     musicBtn:"Música", musicHide:"Ocultar", songLabel:"Canción (enlace de Spotify)", songHelp:"En Spotify, toca Compartir › Copiar enlace y pégalo aquí. Déjalo vacío para no poner música.", songErr:"Este enlace de Spotify no es válido.",
@@ -409,8 +416,10 @@ function sampleDemoData() {
   put(-6, 17, 0, 'Laia', 2, 'familia'); put(-5, 18, 0, 'Pere', 1); put(-3, 16, 0, 'Marta', 1); put(-2, 17, 0, 'Laia', 1, 'familia'); put(-1, 18, 0, 'Pere', 1);
   put(1, 16, 0, 'Marta', 1); put(1, 16, 1, 'Jordi', 2); put(1, 17, 0, 'Núria', 1, 'familia'); put(1, 17, 1, 'Oriol', 1); put(1, 18, 0, 'Carla', 3);
   put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'altres');
-  const song = (i, h, n, c) => { db.visites[`${add(i)}_${h}_${n}`].canco = c; };
-  song(-6, 17, 0, 'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv'); song(-3, 16, 0, 'Bruce Springsteen - Thunder Road'); song(1, 18, 0, 'Els Pets - Bon dia');
+  db.cancons = {
+    c1: { uid: 'xLaia', nom: 'Laia', canco: 'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv', nota: 'El primer concert que vam veure junts', creat: Date.now() - 6 * 864e5 },
+    c2: { uid: 'xMarta', nom: 'Marta', canco: 'Bruce Springsteen - Thunder Road', nota: '', creat: Date.now() - 3 * 864e5 },
+    c3: { uid: 'xCarla', nom: 'Carla', canco: 'Els Pets - Bon dia', nota: 'Sempre la posava als viatges', creat: Date.now() - 864e5 } };
   const fb = (i, h, nom, val, nota) => { const d = add(i), k = `${d}_${h}_0`; db.feedback[k] = { uid: 'x' + nom, data: d, hora: h, nom, valoracio: val, nota }; if (val !== 'cansat') db.alegries[k] = { data: d }; };
   fb(-6, 17, 'Laia', 'molt_be', 'Ha rigut molt amb les fotos'); fb(-5, 18, 'Pere', 'be', ''); fb(-2, 17, 'Laia', 'cansat', 'Estava una mica adormit');
   db.dies[add(4)] = { bloquejat: true }; db.dies[add(2)] = { nota: 'Avui està una mica cansat: visites curtes, si us plau.' };
@@ -467,6 +476,9 @@ function makeDemoDB() {
     onAlegries(from, cb) { return sub(() => cb(Object.values(db.alegries || {}).filter(a => a.data >= from).length)); },
     async listDies(from, to) { const o = {}; for (const [k, v] of Object.entries(db.dies)) if (k >= from && k <= to) o[k] = v; return o; },
     onMarques(cb) { return sub(() => cb({ ...(db.marques || {}) })); },
+    onCancons(cb) { return sub(() => cb(Object.entries(db.cancons || {}).map(([id, c]) => ({ id, ...c })))); },
+    async addCanco(canco, nota) { db.cancons = db.cancons || {}; const nom = (db.contactes[uid] || {}).nom || (admin ? 'Maki' : '—'); db.cancons['c' + Date.now()] = { uid, nom, canco, nota, creat: Date.now() }; save(); },
+    async delCanco(id) { delete db.cancons[id]; save(); },
     onPresencia(cb) { return sub(() => cb({ ...(db.presencia || {}) })); },
     async setMarca(vid, on, nom) { db.marques = db.marques || {}; if (on) db.marques[vid] = { vist: true, nom }; else delete db.marques[vid]; save(); },
     async setPresencia(sid, on, nom) { db.presencia = db.presencia || {}; if (on) db.presencia[sid] = { nom }; else delete db.presencia[sid]; save(); },
@@ -587,6 +599,9 @@ async function makeFirebaseDB() {
       const q = F.query(F.collection(fs, 'dies'), F.where(F.documentId(), '>=', from), F.where(F.documentId(), '<=', to));
       const o = {}; (await F.getDocs(q)).forEach(d => o[d.id] = d.data()); return o;
     },
+    onCancons(cb) { return F.onSnapshot(F.collection(fs, 'cancons'), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), creat: d.data().creat && d.data().creat.toMillis ? d.data().creat.toMillis() : Date.now() }))), e => console.warn(e)); },
+    async addCanco(canco, nota, nom) { const d = { uid: user.uid, nom, canco, creat: F.serverTimestamp() }; if (nota) d.nota = nota; await F.addDoc(F.collection(fs, 'cancons'), d); },
+    async delCanco(id) { await F.deleteDoc(D('cancons', id)); },
     onMarques(cb) { return F.onSnapshot(F.collection(fs, 'marques'), s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e)); },
     onPresencia(cb) { return F.onSnapshot(F.collection(fs, 'presencia'), s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e)); },
     async setMarca(vid, on, nom) { if (on) await F.setDoc(D('marques', vid), { vist: true, nom, creat: F.serverTimestamp() }); else await F.deleteDoc(D('marques', vid)); },
@@ -611,7 +626,7 @@ async function makeFirebaseDB() {
 // ============================================================
 //  Estat i arrencada
 // ============================================================
-const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null, myFb:{}, alegries:0, admTab:'cal', resum:null, marques:{}, presencia:{},
+const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null, myFb:{}, alegries:0, admTab:'cal', resum:null, marques:{}, presencia:{}, cancons:[],
   selDay: today(), month: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })() };
 const $app = document.getElementById('app');
 const $dlg = document.getElementById('dlg');
@@ -660,6 +675,7 @@ function startData() {
   }));
   S.unsubs.push(S.db.onMyFeedback(f => { S.myFb = f; render(); }));
   S.unsubs.push(S.db.onMarques(m => { S.marques = m; render(); }));
+  S.unsubs.push(S.db.onCancons(c => { S.cancons = c; render(); }));
   S.unsubs.push(S.db.onPresencia(p => { S.presencia = p; render(); }));
   S.unsubs.push(S.db.onAlegries(ymd(addDays(new Date(), -14)), n => { S.alegries = n; render(); }));
   subscribeRange();
@@ -896,12 +912,31 @@ function songTitle(txt) {
   return songTitles[txt] || t('songSpotify');
 }
 function songsBlock() {
-  const list = S.visites.filter(v => v.canco).sort((a, b) => (b.data + pad(b.hora)).localeCompare(a.data + pad(a.hora))).slice(0, 15);
-  let html = `<h2 class="sec-h" style="margin-top:22px">${ic('music')}${esc(t('songsTitle'))}</h2><div class="panel">`;
+  const fromVisits = S.visites.filter(v => v.canco).map(v => ({ id: 'v_' + v.id, uid: v.uid, nom: v.nom, canco: v.canco, creat: parseYmd(v.data).getTime(), legacy: true }));
+  const list = [...S.cancons, ...fromVisits].sort((a, b) => (b.creat || 0) - (a.creat || 0)).slice(0, 30);
+  let html = `<div class="row" style="align-items:center;justify-content:space-between;margin:22px 4px 10px"><h2 class="sec-h" style="margin:0">${ic('music')}${esc(t('songsTitle'))}</h2>
+    <button class="btn sm" style="flex:none" data-act="addSong">${ic('heart')}${esc(t('recSongBtn'))}</button></div><div class="panel">`;
   if (!list.length) return html + `<p class="muted">${esc(t('songsEmpty'))}</p></div>`;
-  return html + list.map(v => `<button class="song-row" data-act="playSong" data-song="${esc(v.canco)}">
-      <span class="song-ic">${ic(spotifyEmbed(v.canco) ? 'play' : 'search')}</span>
-      <span class="song-tx"><b>${esc(songTitle(v.canco))}</b><small>${esc(t('songBy', { nom: v.uid === S.me.uid ? t('you').toLowerCase() : v.nom }))}</small></span></button>`).join('') + `</div>`;
+  return html + list.map(c => `<div class="song-line"><button class="song-row" data-act="playSong" data-song="${esc(c.canco)}">
+      <span class="song-ic">${ic(spotifyEmbed(c.canco) ? 'play' : 'search')}</span>
+      <span class="song-tx"><b>${esc(songTitle(c.canco))}</b><small>${esc(t('songBy', { nom: c.uid === S.me.uid ? t('you').toLowerCase() : c.nom }))}</small>${c.nota ? `<i class="song-nota">“${esc(c.nota)}”</i>` : ''}</span></button>
+      ${!c.legacy && (c.uid === S.me.uid || S.me.isAdmin) ? `<button class="song-del" data-act="delSong" data-id="${esc(c.id)}" aria-label="${esc(t('songDel'))}">${ic('x')}</button>` : ''}</div>`).join('') + `</div>`;
+}
+function songDlg() {
+  openDlg(`<h3>${esc(t('recSongBtn'))}</h3><p class="fine">${esc(t('recSongHint'))}</p>
+    <form data-dlg="song" novalidate><label for="sgc">${esc(t('recSongLabel'))}</label><input id="sgc" name="canco" type="text" maxlength="200" placeholder="${esc(t('recSongPh'))}">
+    <label for="sgw">${esc(t('recSongWhy'))}</label><textarea id="sgw" name="nota" maxlength="300" placeholder="${esc(t('recSongWhyPh'))}"></textarea>
+    <div class="err" id="songErr" role="alert"></div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('recSongSend'))}</button></div></form>`);
+  const f = $dlg.querySelector('form'); $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const canco = f.canco.value.trim(), nota = f.nota.value.trim();
+    if (!canco) { document.getElementById('songErr').textContent = t('recSongErr'); f.canco.focus(); return; }
+    const b = f.querySelector('[type=submit]'); b.disabled = true;
+    try { await S.db.addCanco(canco, nota, (S.contacte && S.contacte.nom) || S.me.nom || '—'); closeDlg(); toast(t('recSongThanks')); }
+    catch (er) { console.warn(er); document.getElementById('songErr').textContent = t('err'); b.disabled = false; }
+  };
 }
 function playSong(txt) {
   const src = spotifyEmbed(txt);
@@ -1199,7 +1234,6 @@ function bookDlg(d, h) {
       <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(6)}</select></div>
       <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
         ${['familia','amic','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
-      <label for="bsong">${esc(t('recSong'))}</label><input id="bsong" name="canco" type="text" maxlength="200" placeholder="${esc(t('recSongPh'))}">
       <label for="bc">${esc(t('comment'))}</label><textarea id="bc" name="comentari" maxlength="300" placeholder="${esc(t('commentPh'))}"></textarea>
       <div class="err" id="bookErr"></div>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('confirm'))}</button></div>
@@ -1212,7 +1246,6 @@ function bookDlg(d, h) {
     const nom = (S.contacte && S.contacte.nom) || '—';
     try {
       const vdata = { data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() };
-      const canco = f.canco.value.trim(); if (canco) vdata.canco = canco;
       await S.db.reservar(vdata, S.config.capacitat || 1);
       S.justBooked = { d, h, at: Date.now() }; closeDlg(); toast(t('booked')); render(); setTimeout(render, 1700);
     } catch (er) {
@@ -1279,6 +1312,8 @@ document.addEventListener('click', async e => {
     else if (act === 'sugg') suggDlg();
     else if (act === 'music') toggleMusic();
     else if (act === 'playSong') playSong(el.dataset.song);
+    else if (act === 'addSong') songDlg();
+    else if (act === 'delSong') { if (await confirmDlg(t('songDelQ'), t('songDel'))) await S.db.delCanco(el.dataset.id); }
     else if (act === 'seen') { const id = el.dataset.id; await S.db.setMarca(id, !S.marques[id], S.me.nom || ''); }
     else if (act === 'pres') { const sid = el.dataset.sid; await S.db.setPresencia(sid, !S.presencia[sid], S.me.nom || ''); }
     else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }
