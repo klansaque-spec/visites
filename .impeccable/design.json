@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T16:54:38+00:00",
+  "title": "Design System: Visites",
+  "extensions": {
+    "colorMeta": {
+      "wool": {
+        "role": "primary",
+        "displayName": "Aubergine Wool",
+        "canonical": "#2b2140",
+        "tonalRamp": [
+          "#0e0420",
+          "#281e3d",
+          "#453b5d",
+          "#655a7e",
+          "#867ba1",
+          "#a99ec5",
+          "#cdc2ea",
+          "#f0ebff"
+        ]
+      },
+      "wool-2": {
+        "role": "primary",
+        "displayName": "Lighter Wool",
+        "canonical": "#3a2d55",
+        "tonalRamp": [
+          "#100224",
+          "#291c42",
+          "#463962",
+          "#665984",
+          "#877aa8",
+          "#aa9ccc",
+          "#cec0f2",
+          "#f0ebfe"
+        ]
+      },
+      "wool-ink": {
+        "role": "primary",
+        "displayName": "Wool Ink",
+        "canonical": "#f4eff8",
+        "tonalRamp": [
+          "#0d0a0f",
+          "#27232a",
+          "#444047",
+          "#635f67",
+          "#858088",
+          "#a8a3ab",
+          "#ccc7d0",
+          "#f1ecf5"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Heather Ground",
+        "canonical": "#efeaf3",
+        "tonalRamp": [
+          "#0d0a0f",
+          "#27232a",
+          "#444047",
+          "#635f67",
+          "#858088",
+          "#a8a3ab",
+          "#ccc7d0",
+          "#f1ecf5"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Aubergine Text",
+        "canonical": "#2b2140",
+        "tonalRamp": [
+          "#0e0420",
+          "#281e3d",
+          "#453b5d",
+          "#655a7e",
+          "#867ba1",
+          "#a99ec5",
+          "#cdc2ea",
+          "#f0ebff"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Heather",
+        "canonical": "#675b78",
+        "tonalRamp": [
+          "#10051b",
+          "#2a1f38",
+          "#473c57",
+          "#675b78",
+          "#887c9a",
+          "#ab9ebe",
+          "#cfc2e3",
+          "#f2eaff"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Stitch Line",
+        "canonical": "#e3dcea",
+        "tonalRamp": [
+          "#0e0912",
+          "#28222d",
+          "#453f4a",
+          "#645e6a",
+          "#867f8c",
+          "#a8a2af",
+          "#cdc6d4",
+          "#f2ebf9"
+        ]
+      },
+      "mustard": {
+        "role": "secondary",
+        "displayName": "Mustard Yarn",
+        "canonical": "#e3a52b",
+        "tonalRamp": [
+          "#150800",
+          "#342100",
+          "#573c06",
+          "#7e5a10",
+          "#aa780a",
+          "#d69813",
+          "#fcbd4a",
+          "#feecd0"
+        ]
+      },
+      "mustard-soft": {
+        "role": "secondary",
+        "displayName": "Mustard Soft",
+        "canonical": "#fbedd0",
+        "tonalRamp": [
+          "#130900",
+          "#2e230b",
+          "#4c4028",
+          "#6c6046",
+          "#8e8167",
+          "#b1a488",
+          "#d5c8ac",
+          "#fbedd0"
+        ]
+      },
+      "mustard-ink": {
+        "role": "secondary",
+        "displayName": "Mustard Ink",
+        "canonical": "#6b4a0c",
+        "tonalRamp": [
+          "#160700",
+          "#342100",
+          "#593b01",
+          "#7c5a21",
+          "#9f7c44",
+          "#c39e66",
+          "#e9c38a",
+          "#feecd1"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Teal Yarn",
+        "canonical": "#1f7a74",
+        "tonalRamp": [
+          "#000f0e",
+          "#002c29",
+          "#044d49",
+          "#0d706a",
+          "#3d928c",
+          "#62b6af",
+          "#87dbd3",
+          "#b8fef7"
+        ]
+      },
+      "teal-soft": {
+        "role": "secondary",
+        "displayName": "Teal Soft",
+        "canonical": "#d5ecea",
+        "tonalRamp": [
+          "#010e0d",
+          "#162928",
+          "#334645",
+          "#526664",
+          "#728786",
+          "#94aaa8",
+          "#b8cfcd",
+          "#ddf4f2"
+        ]
+      },
+      "teal-ink": {
+        "role": "secondary",
+        "displayName": "Teal Ink",
+        "canonical": "#0f4f4a",
+        "tonalRamp": [
+          "#00100e",
+          "#002c29",
+          "#0b4c47",
+          "#326d67",
+          "#558f88",
+          "#77b2ab",
+          "#9bd7d0",
+          "#c0fdf5"
+        ]
+      },
+      "plum": {
+        "role": "secondary",
+        "displayName": "Plum Yarn",
+        "canonical": "#8d5aa8",
+        "tonalRamp": [
+          "#170023",
+          "#3a0250",
+          "#592771",
+          "#7a4894",
+          "#9d69b9",
+          "#c18cde",
+          "#e2b4fc",
+          "#f6e9fe"
+        ]
+      },
+      "plum-soft": {
+        "role": "secondary",
+        "displayName": "Plum Soft",
+        "canonical": "#ecdff3",
+        "tonalRamp": [
+          "#100714",
+          "#2a212f",
+          "#483d4d",
+          "#685c6d",
+          "#897d8f",
+          "#aca0b3",
+          "#d0c4d7",
+          "#f6e9fd"
+        ]
+      },
+      "plum-ink": {
+        "role": "secondary",
+        "displayName": "Plum Ink",
+        "canonical": "#55296a",
+        "tonalRamp": [
+          "#180025",
+          "#38094b",
+          "#572b6c",
+          "#784b8f",
+          "#9b6cb3",
+          "#bf8fd8",
+          "#e4b3fe",
+          "#f7e8ff"
+        ]
+      },
+      "cherry": {
+        "role": "tertiary",
+        "displayName": "Cherry Thread",
+        "canonical": "#c8324b",
+        "tonalRamp": [
+          "#220002",
+          "#4b0212",
+          "#7d0a25",
+          "#b2163a",
+          "#da455a",
+          "#fd727f",
+          "#fdb2b5",
+          "#ffe8e8"
+        ]
+      },
+      "cherry-soft": {
+        "role": "tertiary",
+        "displayName": "Cherry Soft",
+        "canonical": "#f9dfe3",
+        "tonalRamp": [
+          "#150609",
+          "#311f23",
+          "#503c3f",
+          "#715b5e",
+          "#937b7f",
+          "#b69ea2",
+          "#dbc2c6",
+          "#fee8eb"
+        ]
+      },
+      "cherry-ink": {
+        "role": "tertiary",
+        "displayName": "Cherry Ink",
+        "canonical": "#8a1d30",
+        "tonalRamp": [
+          "#220002",
+          "#4b0212",
+          "#7c0b25",
+          "#a23543",
+          "#c95963",
+          "#f17c85",
+          "#fdb3b5",
+          "#ffe8e8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Title on the join and admin sign-in screens."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Runtime title in the aubergine shell."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Selected day heading and sheet headings."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Slot start times; heavy tabular figures."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running text at the 17px root."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, badges, tags, form labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(0,0,0,.05),0 6px 18px -8px rgba(0,0,0,.18)",
+        "purpose": "Every panel at rest (--lift)."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -8px 30px rgba(0,0,0,.18)",
+        "purpose": "Bottom sheet casting upward; backdrop rgba(27,20,42,.55)."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px -6px rgba(0,0,0,.3)",
+        "purpose": "Floating aubergine confirmation pill."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stitch-draw",
+        "value": "1.1s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Dashed cherry stitch drawn around a day the moment you book."
+      },
+      {
+        "name": "tag-pop",
+        "value": ".5s cubic-bezier(.34,1.56,.64,1)",
+        "purpose": "Your new name tag pops in with overshoot."
+      },
+      {
+        "name": "sheet-rise",
+        "value": ".32s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Bottom sheet slides up 40px and fades in."
+      },
+      {
+        "name": "square-lift",
+        "value": ".15s cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Day square hover lift (1px) and selection (2px)."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s, background .15s",
+        "purpose": "Button press scale 0.97 and hover colour."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "All motion off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sheet-centred",
+        "value": "700px"
+      },
+      {
+        "name": "two-columns",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Aubergine pill for signing up and every save or confirm action.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Sign up</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:99px;min-height:46px;padding:10px 20px;font-family:var(--font);font-weight:800;font-size:.98rem;cursor:pointer;transition:transform .12s,background .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}.ds-btn-primary{background:var(--wool);color:#fff}.ds-btn-primary:hover{background:var(--wool-2)}"
+    },
+    {
+      "name": "Teal Button",
+      "kind": "button",
+      "refersTo": "button-teal",
+      "description": "Utility actions that reach outside the app: notifications, invite, export.",
+      "html": "<button class=\"ds-btn ds-btn-teal\">Export</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:99px;min-height:46px;padding:10px 20px;font-family:var(--font);font-weight:800;font-size:.98rem;cursor:pointer;transition:transform .12s,background .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}.ds-btn-teal{background:var(--teal);color:#fff}.ds-btn-teal:hover{background:#196862}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Cancel, back, edit day and cancel visit.",
+      "html": "<button class=\"ds-btn ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:99px;min-height:46px;padding:10px 20px;font-family:var(--font);font-weight:800;font-size:.98rem;cursor:pointer;transition:transform .12s,background .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}.ds-btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.ds-btn-ghost:hover{background:var(--ground)}"
+    },
+    {
+      "name": "Name Tags",
+      "kind": "chip",
+      "refersTo": "tag-mustard",
+      "description": "Visitor pills cycling mustard, teal, plum by seat position in the slot; your own tag is solid cherry.",
+      "html": "<div class=\"ds-names\"><span class=\"ds-tag\">Visitor A</span><span class=\"ds-tag ds-n1\">Visitor B</span><span class=\"ds-tag ds-n2\">Visitor C · 2</span><span class=\"ds-tag ds-mine\">You</span></div>",
+      "css": ".ds-names{display:flex;flex-wrap:wrap;gap:6px}.ds-tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 12px;font-family:var(--font);font-size:.88rem;font-weight:700;background:var(--mustard-soft);color:var(--mustard-ink)}.ds-n1{background:var(--teal-soft);color:var(--teal-ink)}.ds-n2{background:var(--plum-soft);color:var(--plum-ink)}.ds-mine{background:var(--cherry);color:#fff;animation:ds-pop .5s cubic-bezier(.34,1.56,.64,1) both}@keyframes ds-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge-in",
+      "description": "Neutral status pill; cherry-soft with a check when you are booked.",
+      "html": "<span class=\"ds-badge\">Full</span> <span class=\"ds-badge ds-in\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5L20 7\"/></svg>You are in</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:7px 12px;font-family:var(--font);font-size:.85rem;font-weight:700;background:var(--ground);color:var(--muted)}.ds-in{background:var(--cherry-soft);color:var(--cherry-ink)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48px field with a stitch-line border that turns plum on focus.",
+      "html": "<label class=\"ds-label\">Comment<input class=\"ds-input\" type=\"text\" placeholder=\"Optional\"></label>",
+      "css": ".ds-label{display:block;font-family:var(--font);font-weight:700;font-size:.92rem;color:var(--ink)}.ds-input{display:block;width:100%;margin-top:6px;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:400;font-size:1rem}.ds-input:focus{border-color:var(--plum);outline:none}"
+    },
+    {
+      "name": "Blanket Calendar Squares",
+      "kind": "custom",
+      "refersTo": "day-square",
+      "description": "Day squares gaining mustard, teal, plum rings per third of capacity; full inverts to aubergine; your day carries the dashed cherry stitch.",
+      "html": "<div class=\"ds-cal\"><button class=\"ds-cd\">1</button><button class=\"ds-cd ds-r1\">2</button><button class=\"ds-cd ds-r2\">3</button><button class=\"ds-cd ds-r3\">4</button><button class=\"ds-cd ds-full\">5</button><button class=\"ds-cd ds-closed\">6</button><button class=\"ds-cd ds-r1\">7<svg class=\"ds-stitch\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"94\" height=\"94\" rx=\"14\"/></svg></button></div>",
+      "css": ".ds-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:360px}.ds-cd{position:relative;aspect-ratio:1;border:none;border-radius:12px;background:var(--ground);color:var(--ink);font-family:var(--font);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1)}.ds-cd:hover{transform:translateY(-1px)}.ds-cd:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}.ds-r1{box-shadow:inset 0 0 0 4px var(--mustard)}.ds-r2{box-shadow:inset 0 0 0 4px var(--mustard),inset 0 0 0 8px var(--teal)}.ds-r3{box-shadow:inset 0 0 0 4px var(--mustard),inset 0 0 0 8px var(--teal),inset 0 0 0 12px var(--plum)}.ds-full{background:var(--wool);color:var(--wool-ink);box-shadow:inset 0 0 0 4px var(--plum)}.ds-closed{background:repeating-linear-gradient(-45deg,#e6e0ec 0 5px,var(--ground) 5px 10px);color:#8a7d99;text-decoration:line-through}.ds-stitch{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible}.ds-stitch rect{fill:none;stroke:var(--cherry);stroke-width:5;stroke-dasharray:8 5;stroke-linecap:round;animation:ds-stitch 1.1s cubic-bezier(.16,1,.3,1) both}@keyframes ds-stitch{from{stroke-dashoffset:260;opacity:.2}to{stroke-dashoffset:0;opacity:1}}"
+    },
+    {
+      "name": "Day Panel with Slot",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White panel on the heather ground with the Lift shadow; slot rows of time, names and action.",
+      "html": "<div class=\"ds-panel\"><h2 class=\"ds-h\">Thursday, 3 December</h2><div class=\"ds-slot\"><div class=\"ds-t\">17:00<small>until 18:00</small></div><span class=\"ds-hole\">2 places free</span><button class=\"ds-sbtn\">Sign up</button></div></div>",
+      "css": ".ds-panel{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--lift);font-family:var(--font);color:var(--ink);max-width:420px}.ds-h{margin:0 0 8px;font-size:1.3rem;font-weight:800;line-height:1.1;font-variation-settings:'opsz' 96}.ds-slot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.ds-t{font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;line-height:1}.ds-t small{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-top:3px}.ds-hole{font-size:.85rem;color:var(--teal);font-weight:600}.ds-sbtn{border:none;border-radius:99px;min-height:40px;padding:8px 14px;font:inherit;font-size:.9rem;font-weight:800;background:var(--wool);color:#fff;cursor:pointer}.ds-sbtn:hover{background:var(--wool-2)}.ds-sbtn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}"
+    },
+    {
+      "name": "Wool Shell Header",
+      "kind": "nav",
+      "refersTo": "shell",
+      "description": "Aubergine header with the yarn-ring portrait, runtime title and the companionship strip.",
+      "html": "<header class=\"ds-shell\"><div class=\"ds-who\"><div class=\"ds-yarn\"><span></span></div><h1 class=\"ds-h1\">Title set by admins</h1></div><div class=\"ds-together\"><span class=\"ds-knots\"><i style=\"background:var(--mustard)\"></i><i style=\"background:var(--teal)\"></i><i style=\"background:var(--plum)\"></i></span><span>This week <b>12 people</b> kept him company</span></div></header>",
+      "css": ".ds-shell{background:var(--wool);color:var(--wool-ink);padding:18px 20px 22px;border-radius:0 0 30px 30px;font-family:var(--font)}.ds-who{display:flex;align-items:center;gap:16px}.ds-yarn{width:72px;height:72px;flex:none;border-radius:50%;padding:5px;background:conic-gradient(var(--mustard) 0 33.3%,var(--teal) 0 66.6%,var(--plum) 0)}.ds-yarn>span{display:block;width:100%;height:100%;border-radius:50%;background:var(--wool-2);border:3px solid var(--wool)}.ds-h1{margin:0;font-size:clamp(1.55rem,5.6vw,2.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variation-settings:'opsz' 96}.ds-together{margin-top:16px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;font-size:.95rem}.ds-together b{color:var(--mustard);font-weight:800}.ds-knots{display:flex;flex:none}.ds-knots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--wool);margin-left:-5px}.ds-knots i:first-child{margin-left:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Shared Blanket",
+    "overview": "Every visit is one more stitch in a blanket that everyone is crocheting together. The month is laid out as a blanket of rounded granny squares on a heather-lilac ground; each square gains yarn-coloured rings as its afternoon fills, and the days you have signed up for carry a dashed cherry stitch drawn around them. The interface is warm, chunky and tactile, never clinical: an aubergine wool shell at the top, white cards resting softly on the lilac ground, and pill-shaped name tags in yarn colours so you can see who else is going.\n\nDensity is low and touch-first. Tap targets sit at 40 to 48px, type is set at a 17px base in a single heavy-capable grotesque, and the layout is one column on phones and two columns from 900px. Colour always works with a second signal (rings stack in count and thickness, closed days are hatched and struck through, full days invert to aubergine), so meaning never depends on hue alone.\n\nThe world rejects the white booking calendar with a single blue accent and a list of identical \"Reserve\" buttons. Yarn colours here have jobs; none are decoration.",
+    "keyCharacteristics": [
+      "Aubergine wool shell with rounded bottom corners, carrying title, photo ring and the week's companionship count.",
+      "The calendar as a 7-column blanket of rounded squares that fill with stacked inset rings.",
+      "Mustard, teal and plum as the three working yarns; cherry as the colour of \"you\".",
+      "One family, Bricolage Grotesque, used heavy (800) for headings and numerals.",
+      "Pills everywhere a person or an action appears: buttons, tags, badges, chips.",
+      "Soft, low lift on cards; no hard edges, no hard shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Yarn Has a Job Rule",
+        "body": "On the calendar and in day lists, mustard, teal and plum mean occupancy, in that order: one ring per third of a day's capacity (up to one third, up to two thirds, more), and the same three cycle through visitor name tags by seat position. Elsewhere they appear as the blanket's own yarn (the portrait ring, the companionship knots, the join-screen blanket) or in the fixed functional roles listed above (mustard focus, selection, day note and count highlight; teal utility actions, info and free-place hints; plum input focus and scrollbar).",
+        "section": "colors"
+      },
+      {
+        "name": "The Cherry Is You Rule",
+        "body": "On the calendar and in day lists, cherry marks the current visitor's own visits and nothing else. Outside that, cherry appears only on the confirm button of a destructive dialog and as one of the yarns in the join-screen blanket motif.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Signals Rule",
+        "body": "Every state carried by colour also changes form: ring count and thickness, hatching plus strike-through for closed days, inversion for full days, a dashed outline for your days, a check icon in the \"you're in\" badge.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy Numeral Rule",
+        "body": "Numbers that a visitor acts on (day numbers, slot hours, counts) are set heavy and tabular; the companionship count is the one number lifted into mustard.",
+        "section": "typography"
+      },
+      {
+        "name": "The Optical Size Rule",
+        "body": "Headings render at opsz 96, body at opsz 16. Never set a heading with the body optical size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Lift Rule",
+        "body": "Panels share one lift token; there are no hard offset shadows and no borders around cards.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** add occupancy as stacked inset rings in the fixed order mustard, teal, plum, one per third of capacity, and invert a full day to aubergine.",
+      "**Do** keep cherry for the current visitor's own visits on the calendar and in day lists, plus the confirm button of destructive dialogs.",
+      "**Do** pair every colour state with a second signal (ring count, hatching, strike-through, dashed outline, icon).",
+      "**Do** set headings in Bricolage at 800 with opsz 96, and actionable numbers heavy (700 to 800) and tabular.",
+      "**Do** shape anything that names a person or triggers an action as a pill (99px).",
+      "**Do** keep tap targets at 40px minimum and primary actions at 46px.",
+      "**Do** rest white panels on the heather ground with the single Lift shadow and 22px corners.",
+      "**Do** honour reduced motion: the stitch, pop and sheet animations switch off entirely."
+    ],
+    "donts": [
+      "**Don't** build the white booking calendar with one blue accent and a column of identical \"Reserve\" buttons.",
+      "**Don't** use mustard, teal or plum as generic decoration unrelated to the blanket (washes, gradients, random accents).",
+      "**Don't** use cherry for generic emphasis or for ordinary actions such as sign-in.",
+      "**Don't** add hard offset shadows or borders around cards.",
+      "**Don't** bring in a second typeface or a system display face.",
+      "**Don't** let meaning depend on colour alone.",
+      "**Don't** ship a personal name, photo or welcome text in code; they are set by admins at runtime."
+    ]
+  }
+}

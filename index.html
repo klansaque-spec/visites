@@ -29,7 +29,8 @@
 html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variation-settings:'opsz' 16}
 body{padding-bottom:env(safe-area-inset-bottom)}
 ::selection{background:var(--mustard);color:var(--wool)}
-:focus-visible{outline:3px solid var(--mustard);outline-offset:3px;border-radius:10px}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:10px}
+.shell :focus-visible,.hello :focus-visible{outline-color:#fff}
 html{scrollbar-color:var(--plum) var(--ground)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -44,7 +45,7 @@ p{margin:0}
 .shell-in{max-width:1080px;margin:0 auto}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
 .shell .bar{margin:-6px -6px 6px 0;justify-content:flex-end}
-.shell .chip{min-height:36px;padding:6px 12px}
+.shell .chip{min-height:40px;padding:6px 12px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:none;background:rgba(255,255,255,.1);color:var(--wool-ink);border-radius:99px;padding:8px 14px;font-size:.85rem;font-weight:600;min-height:40px}
 .chip:hover{background:rgba(255,255,255,.18)}
 .who-row{display:flex;align-items:center;gap:16px}
@@ -107,7 +108,7 @@ p{margin:0}
 .tag.mine{background:var(--cherry);color:#fff}
 .tag.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-.tag button{border:none;background:none;color:inherit;padding:0;display:flex}
+.tag button{border:none;background:none;color:inherit;padding:8px;margin:-8px -8px -8px -4px;display:flex}
 .tag button .ic{width:16px;height:16px}
 .hole{font-size:.85rem;color:var(--teal);font-weight:600}
 .closed-txt{margin-top:12px;color:var(--muted)}
@@ -175,6 +176,46 @@ dialog .row{align-items:flex-end}
 .dlg-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--wool);color:#fff;padding:12px 18px;border-radius:99px;font-size:.95rem;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 24px -6px rgba(0,0,0,.3)}
 .spin{padding:80px 0;text-align:center;color:var(--muted)}
+.btn.light{background:#fff;color:var(--wool)}
+.btn.light:hover{background:var(--ground)}
+.together.joy{margin-top:8px;color:#f4eff8}
+.together.joy .ic{color:var(--mustard)}
+.tabs{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:99px;box-shadow:var(--lift);margin:0 auto 18px 0;width:max-content;max-width:100%;overflow-x:auto}
+.tab{display:inline-flex;align-items:center;gap:8px;border:none;background:none;border-radius:99px;padding:8px 16px;font-weight:800;min-height:44px;color:var(--muted);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--wool);color:#fff}
+.resum .panel+.panel{margin-top:14px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}
+.stat b{display:block;font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;font-variation-settings:'opsz' 96}
+.stat span{display:block;color:var(--muted);font-size:.9rem;margin-top:4px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px;border-bottom:2px solid var(--line)}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:.72rem;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:46px;border-radius:9px 9px 3px 3px;background:var(--teal)}
+.bar.now i{background:var(--mustard)}
+.bar b{color:var(--ink);font-size:.85rem}
+.bar span{white-space:nowrap;padding-top:4px}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tbl-wrap{overflow-x:auto;margin-top:12px;border-radius:var(--rs);border:2px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.tbl th{background:var(--ground);text-align:left;font-weight:800;padding:8px 10px;white-space:nowrap}
+.tbl th button{border:none;background:none;font:inherit;font-weight:800;padding:0;display:inline-flex;gap:2px;align-items:center;min-height:32px}
+.tbl th button .ic{width:16px;height:16px}
+.tbl td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tbody tr:nth-child(even) td{background:#faf8fc}
+.tbl td.nw{white-space:nowrap}
+.gw th,.gw td{text-align:center}
+.gw td{min-width:84px}
+.gw td .tag{font-size:.75rem;padding:3px 8px;margin:2px}
+.gw td.x{background:repeating-linear-gradient(-45deg,#e6e0ec 0 5px,var(--ground) 5px 10px)}
+.fbchip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.fbchip.molt_be{background:var(--teal-soft);color:var(--teal-ink)}
+.fbchip.be{background:var(--mustard-soft);color:var(--mustard-ink)}
+.fbchip.cansat{background:var(--plum-soft);color:var(--plum-ink)}
+.fb b{font-size:1.1rem;font-weight:800}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.fb-opt{border:2px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;font-weight:700;min-height:46px}
+.fb-opt.molt_be:hover{border-color:var(--teal);background:var(--teal-soft)}
+.fb-opt.be:hover{border-color:var(--mustard);background:var(--mustard-soft)}
+.fb-opt.cansat:hover{border-color:var(--plum);background:var(--plum-soft)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -227,7 +268,15 @@ const T = {
     pickDay:'Tria un dia del calendari.', lgFree:'Lliure', lgSome:'Amb gent', lgFull:'Complet', lgClosed:'Tancat', lgMine:'La teva visita', lgMost:'Quasi ple', lgOut:'No disponible',
     prevM:'Mes anterior', nextM:'Mes següent', until:'fins a les', helloTitle:'Hola!',
     week0:"Aquesta setmana encara no l'ha visitat ningú", week1:"Aquesta setmana l'ha acompanyat *1 persona*", weekN:"Aquesta setmana l'han acompanyat *{n} persones*",
-    empty1:'1 tarda sense ningú', emptyN:'{n} tardes sense ningú',
+    empty1:"1 tarda t'espera", emptyN:"{n} tardes t'esperen",
+    joy1:"La darrera visita ha anat de meravella", joyN:"Les darreres {n} visites han anat de meravella",
+    fbQ:"Com ha anat la visita de {dia}?", fbHint:"Només ho veurà la família que ho organitza. No cal respondre.",
+    fb_molt_be:"Molt bé", fb_be:"Bé", fb_cansat:"Una mica cansat", fbNote:"Vols afegir alguna cosa? (opcional)", fbNotePh:"Ex.: ha rigut molt amb les fotos",
+    fbSend:"Enviar", fbThanks:"Gràcies per explicar-ho!", fbHide:"Ara no",
+    tabCal:"Calendari i ajustos", tabSum:"Resum", rsUpdate:"Actualitzar", rsVisits:"visites", rsPeople:"persones", rsUnique:"visitants diferents",
+    rsCover:"tardes amb visita", rsWeekly:"Visites per setmana", rsTable:"Totes les visites", rsFilter:"Filtra per nom, telèfon o comentari",
+    rsVisitors:"Visitants", rsTimes:"Visites", rsLast:"Última visita", rsNone:"No hi ha visites en aquest període.", rsLoading:"Carregant…",
+    rsPersShort:"Pers.", xlsFb:"Com ha anat", xlsFbNote:"Nota de la visita", weekOf:"Setmana del {d}", prevW:"Setmana anterior", nextW:"Setmana següent",
     xlsDate:'Data', xlsDay:'Dia', xlsSlot:'Franja', xlsName:'Nom', xlsPhone:'Telèfon', xlsPeople:'Persones', xlsRel:'Relació', xlsComment:'Comentari',
   },
   es: {
@@ -267,7 +316,15 @@ const T = {
     pickDay:'Elige un día del calendario.', lgFree:'Libre', lgSome:'Con gente', lgFull:'Completo', lgClosed:'Cerrado', lgMine:'Tu visita', lgMost:'Casi lleno', lgOut:'No disponible',
     prevM:'Mes anterior', nextM:'Mes siguiente', until:'hasta las', helloTitle:'¡Hola!',
     week0:'Esta semana aún no ha ido nadie', week1:'Esta semana le ha acompañado *1 persona*', weekN:'Esta semana le han acompañado *{n} personas*',
-    empty1:'1 tarde sin nadie', emptyN:'{n} tardes sin nadie',
+    empty1:"1 tarde te espera", emptyN:"{n} tardes te esperan",
+    joy1:"La última visita ha ido de maravilla", joyN:"Las últimas {n} visitas han ido de maravilla",
+    fbQ:"¿Qué tal ha ido la visita del {dia}?", fbHint:"Solo lo verá la familia que lo organiza. No hace falta responder.",
+    fb_molt_be:"Muy bien", fb_be:"Bien", fb_cansat:"Un poco cansado", fbNote:"¿Quieres añadir algo? (opcional)", fbNotePh:"Ej.: se ha reído mucho con las fotos",
+    fbSend:"Enviar", fbThanks:"¡Gracias por contarlo!", fbHide:"Ahora no",
+    tabCal:"Calendario y ajustes", tabSum:"Resumen", rsUpdate:"Actualizar", rsVisits:"visitas", rsPeople:"personas", rsUnique:"visitantes distintos",
+    rsCover:"tardes con visita", rsWeekly:"Visitas por semana", rsTable:"Todas las visitas", rsFilter:"Filtra por nombre, teléfono o comentario",
+    rsVisitors:"Visitantes", rsTimes:"Visitas", rsLast:"Última visita", rsNone:"No hay visitas en este periodo.", rsLoading:"Cargando…",
+    rsPersShort:"Pers.", xlsFb:"Qué tal fue", xlsFbNote:"Nota de la visita", weekOf:"Semana del {d}", prevW:"Semana anterior", nextW:"Semana siguiente",
     xlsDate:'Fecha', xlsDay:'Día', xlsSlot:'Franja', xlsName:'Nombre', xlsPhone:'Teléfono', xlsPeople:'Personas', xlsRel:'Relación', xlsComment:'Comentario',
   }
 };
@@ -337,6 +394,11 @@ function makeDemoDB() {
     async setSecret(codi) { db.secret.codi = codi; save(); },
     async getContactes(uids) { const o = {}; uids.forEach(u => o[u] = db.contactes[u] || {}); return o; },
     async saveToken() {},
+    async saveFeedback(v, val, nota) { db.feedback = db.feedback || {}; db.alegries = db.alegries || {}; db.feedback[v.id] = { uid, data: v.data, hora: v.hora, nom: v.nom, valoracio: val, nota }; if (val !== 'cansat') db.alegries[v.id] = { data: v.data }; else delete db.alegries[v.id]; save(); },
+    onMyFeedback(cb) { return sub(() => { const o = {}; for (const [k, f] of Object.entries(db.feedback || {})) if (f.uid === uid) o[k] = f; cb(o); }); },
+    async listFeedback(from, to) { const o = {}; for (const [k, f] of Object.entries(db.feedback || {})) if (f.data >= from && f.data <= to) o[k] = f; return o; },
+    onAlegries(from, cb) { return sub(() => cb(Object.values(db.alegries || {}).filter(a => a.data >= from).length)); },
+    async listDies(from, to) { const o = {}; for (const [k, v] of Object.entries(db.dies)) if (k >= from && k <= to) o[k] = v; return o; },
     messagingSupported: async () => false,
   };
 }
@@ -432,6 +494,28 @@ async function makeFirebaseDB() {
       await Promise.all(uids.map(async u => { try { const s = await F.getDoc(D('contactes', u)); o[u] = s.exists() ? s.data() : {}; } catch { o[u] = {}; } }));
       return o;
     },
+    async saveFeedback(v, val, nota) {
+      const b = F.writeBatch(fs);
+      b.set(D('feedback', v.id), { uid: user.uid, data: v.data, hora: v.hora, nom: v.nom, valoracio: val, nota, creat: F.serverTimestamp() });
+      if (val !== 'cansat') b.set(D('alegries', v.id), { data: v.data }); else b.delete(D('alegries', v.id));
+      await b.commit();
+    },
+    onMyFeedback(cb) {
+      const q = F.query(F.collection(fs, 'feedback'), F.where('uid', '==', user.uid));
+      return F.onSnapshot(q, s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e));
+    },
+    async listFeedback(from, to) {
+      const q = F.query(F.collection(fs, 'feedback'), F.where('data', '>=', from), F.where('data', '<=', to));
+      const o = {}; (await F.getDocs(q)).forEach(d => o[d.id] = d.data()); return o;
+    },
+    onAlegries(from, cb) {
+      const q = F.query(F.collection(fs, 'alegries'), F.where('data', '>=', from));
+      return F.onSnapshot(q, s => cb(s.size), e => console.warn(e));
+    },
+    async listDies(from, to) {
+      const q = F.query(F.collection(fs, 'dies'), F.where(F.documentId(), '>=', from), F.where(F.documentId(), '<=', to));
+      const o = {}; (await F.getDocs(q)).forEach(d => o[d.id] = d.data()); return o;
+    },
     async saveToken(token) {
       await F.setDoc(D('tokens', user.uid), { token, idioma: lang, admin: isAdmin, actualitzat: F.serverTimestamp() });
     },
@@ -452,7 +536,7 @@ async function makeFirebaseDB() {
 // ============================================================
 //  Estat i arrencada
 // ============================================================
-const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null,
+const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null, myFb:{}, alegries:0, admTab:'cal', resum:null,
   selDay: today(), month: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })() };
 const $app = document.getElementById('app');
 const $dlg = document.getElementById('dlg');
@@ -498,6 +582,8 @@ function startData() {
     if (oldDays !== cfg.diesVista) subscribeRange();
     render();
   }));
+  S.unsubs.push(S.db.onMyFeedback(f => { S.myFb = f; render(); }));
+  S.unsubs.push(S.db.onAlegries(ymd(addDays(new Date(), -14)), n => { S.alegries = n; render(); }));
   subscribeRange();
 }
 let rangeUnsubs = [];
@@ -506,7 +592,7 @@ function subRange() {
   const { from, to } = range();
   const ms = ymd(S.month), me = ymd(new Date(S.month.getFullYear(), S.month.getMonth() + 1, 0));
   const now = new Date(), ws = ymd(addDays(now, -((now.getDay() + 6) % 7)));
-  const lo = [ms, from, ws].sort()[0];
+  const lo = [ms, from, ws, ymd(addDays(now, -7))].sort()[0];
   return { from: lo, to: me > to ? me : to };
 }
 function subscribeRange() {
@@ -551,7 +637,8 @@ const IC = {
   edit:'<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/>', send:'<path d="M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   refresh:'<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/>', check:'<path d="M5 12l5 5L20 7"/>',
-  cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
+  cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>', chart:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
+  sortUp:'<path d="M8 14l4-4 4 4"/>', sortDown:'<path d="M8 10l4 4 4-4"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
@@ -591,10 +678,12 @@ function shell() {
   const knots = `<span class="knots" aria-hidden="true"><i style="background:var(--mustard)"></i><i style="background:var(--teal)"></i><i style="background:var(--plum)"></i></span>`;
   const line = esc(g.people ? t(g.people === 1 ? 'week1' : 'weekN', { n: g.people }) : t('week0'));
   const emptyTxt = g.empty ? ` · ${t(g.empty === 1 ? 'empty1' : 'emptyN', { n: g.empty })}` : '';
+  const joy = S.alegries ? t(S.alegries === 1 ? 'joy1' : 'joyN', { n: S.alegries }) : '';
   return `<header class="shell"><div class="shell-in">
     <div class="bar">${langChip()}</div>
     <div class="who-row"><div class="yarn">${img}</div><div><h1>${esc(c.titol || 'Visites')}</h1>${c.missatge ? `<p class="msg">${esc(c.missatge)}</p>` : ''}</div></div>
     <div class="together">${knots}<span>${line.replace(/\*(.+?)\*/, '<b>$1</b>')}${esc(emptyTxt)}</span></div>
+    ${joy ? `<div class="together joy">${ic('heart')}<span>${esc(joy)}</span></div>` : ''}
   </div></header>`;
 }
 
@@ -623,7 +712,7 @@ function viewJoin(err = '') {
 
 function viewMain() {
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(false);
-  let right = selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`;
+  let right = feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
   right += myVisitsBlock() + installBlock();
   return shell() + `<main class="page"><div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
@@ -738,7 +827,7 @@ function dayCard(d, admin) {
 function viewAdminLogin(err = '') {
   return `<div class="hello"><div class="bar"><span></span>${langChip()}</div><div class="hello-in">
     ${blanketArt()}<h1>${esc(t('admin'))}</h1><p class="lead">${esc(t('adminLogin'))}</p>
-    <div><button class="btn cherry" data-act="google">${esc(t('googleBtn'))}</button></div><div class="err" style="color:#ffb3c0" role="alert">${esc(err)}</div>
+    <div><button class="btn light" data-act="google">${esc(t('googleBtn'))}</button></div><div class="err" style="color:#ffb3c0" role="alert">${esc(err)}</div>
     <div class="foot"><button class="linkbtn" data-act="backFromLogin">${esc(t('cancel'))}</button></div></div></div>`;
 }
 
@@ -747,6 +836,8 @@ function viewAdmin() {
   const { to } = range();
   const hoursChecks = Array.from({ length: 14 }, (_, i) => i + 8).map(h =>
     `<label><input type="checkbox" name="h" value="${h}" ${c.hores.includes(h) ? 'checked' : ''}> ${pad(h)}–${pad(h+1)}</label>`).join('');
+  const tabs = `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.admTab === 'cal'}" data-act="tab" data-t="cal">${ic('cal')}${esc(t('tabCal'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'sum'}" data-act="tab" data-t="sum">${ic('chart')}${esc(t('tabSum'))}</button></div>`;
+  if (S.admTab === 'sum') return shell() + `<main class="page">${tabs}<div class="resum">${viewResum()}</div>${footerAdmin()}</main>`;
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(true) + `<div style="margin-top:14px">${dayCard(S.selDay, true)}</div>`;
   let right = `<h2 class="sec-h">${ic('users')}${esc(t('adminTitle'))}</h2><div class="adm">`;
   right += `<div class="panel"><h3>${ic('link')}${esc(t('invite'))}</h3><p class="fine" style="margin-top:6px">${esc(t('inviteDesc'))}</p>
@@ -768,8 +859,115 @@ function viewAdmin() {
     <div><label for="ef">${esc(t('from'))}</label><input id="ef" name="from" type="date" value="${ymd(addDays(new Date(), -30))}"></div>
     <div><label for="et">${esc(t('to'))}</label><input id="et" name="to" type="date" value="${to}"></div></div>
     <button class="btn teal" style="margin-top:14px" type="submit">${ic('down')}${esc(t('exportBtn'))}</button></form></div></div>`;
-  return shell() + `<main class="page"><div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
+  return shell() + `<main class="page">${tabs}<div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
+
+// ---------- Comentari voluntari de la visita ----------
+function pendingFeedback() {
+  const now = new Date(), t0 = today(), lo = ymd(addDays(now, -7));
+  const hidden = JSON.parse(localStorage.getItem('visites-fb-hide') || '[]');
+  return S.visites.filter(v => v.uid === S.me.uid && v.data >= lo && (v.data < t0 || (v.data === t0 && v.hora + 1 <= now.getHours())) && !S.myFb[v.id] && !hidden.includes(v.id))
+    .sort((a, b) => (b.data + pad(b.hora)).localeCompare(a.data + pad(a.hora)));
+}
+function feedbackBlock() {
+  const list = pendingFeedback().slice(0, 2);
+  return list.map(v => `<div class="panel fb" style="margin-bottom:14px"><b class="cap">${esc(t('fbQ', { dia: weekday(v.data) }))}</b><p class="fine" style="margin-top:4px">${esc(t('fbHint'))}</p>
+    <div class="fb-opts">${['molt_be', 'be', 'cansat'].map(k => `<button class="fb-opt ${k}" data-act="fb" data-id="${esc(v.id)}" data-v="${k}">${esc(t('fb_' + k))}</button>`).join('')}</div>
+    <button class="linkbtn" data-act="fbHide" data-id="${esc(v.id)}">${esc(t('fbHide'))}</button></div>`).join('');
+}
+function feedbackDlg(id, val) {
+  const v = S.visites.find(x => x.id === id); if (!v) return;
+  openDlg(`<h3>${esc(t('fb_' + val))}</h3><p class="muted"><span class="cap">${esc(dayLabel(v.data))}</span> · ${slotLabel(v.hora)}</p>
+    <form data-dlg="fb"><label for="fbn">${esc(t('fbNote'))}</label><textarea id="fbn" name="nota" maxlength="500" placeholder="${esc(t('fbNotePh'))}"></textarea>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('fbSend'))}</button></div></form>`);
+  const f = $dlg.querySelector('form'); $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true;
+    try { await S.db.saveFeedback(v, val, f.nota.value.trim()); closeDlg(); toast(t('fbThanks')); }
+    catch (er) { console.warn(er); toast(t('err')); b.disabled = false; }
+  };
+}
+
+// ---------- Resum per a l'administració ----------
+function rsDefaults() {
+  const n = new Date();
+  return { from: ymd(addDays(n, -((n.getDay() + 6) % 7) - 14)), to: ymd(addDays(n, 14)), week: ymd(addDays(n, -((n.getDay() + 6) % 7))), filter: '', sort: { k: 'data', dir: 1 }, data: null, loading: false };
+}
+async function loadResum() {
+  const R = S.resum; R.loading = true; render();
+  try {
+    const vs = await S.db.listVisites(R.from, R.to);
+    const [contacts, fbs, dies] = await Promise.all([S.db.getContactes([...new Set(vs.map(v => v.uid))]), S.db.listFeedback(R.from, R.to), S.db.listDies(R.from, R.to)]);
+    R.data = { vs, contacts, fbs, dies };
+  } catch (e) { console.warn(e); toast(t('err')); }
+  R.loading = false; render();
+}
+function rsRows() {
+  const D = S.resum.data;
+  return D.vs.map(v => { const fb = D.fbs[v.id] || {}; return { ...v, tel: (D.contacts[v.uid] || {}).telefon || '', fb: fb.valoracio || '', fbNota: fb.nota || '' }; });
+}
+const fbChip = (v, n) => v ? `<span class="fbchip ${v}">${esc(t('fb_' + v))}${n ? ' ' + n : ''}</span>` : '';
+function rsTableBody() {
+  const R = S.resum, q = R.filter.trim().toLowerCase();
+  const key = { data: r => r.data + pad(r.hora) + r.n, nom: r => r.nom.toLowerCase(), tel: r => r.tel, persones: r => pad(r.persones), relacio: r => r.relacio || '', fb: r => r.fb }[R.sort.k];
+  const rows = rsRows().filter(r => !q || [r.nom, r.tel, r.comentari, r.fbNota].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => key(a).localeCompare(key(b)) * R.sort.dir);
+  if (!rows.length) return `<tr><td colspan="8" class="muted">${esc(t('rsNone'))}</td></tr>`;
+  return rows.map(r => `<tr><td class="nw">${parseYmd(r.data).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' })} <span class="muted cap">${esc(weekday(r.data).slice(0, 3))}</span></td><td class="nw">${slotLabel(r.hora)}</td>
+    <td>${esc(r.nom)}</td><td class="nw">${esc(r.tel)}</td><td>${r.persones}</td><td>${esc(relLabel(r.relacio))}</td><td>${fbChip(r.fb)}</td><td>${esc([r.comentari, r.fbNota].filter(Boolean).join(' · '))}</td></tr>`).join('');
+}
+function rsHead(k, label) {
+  const R = S.resum, on = R.sort.k === k;
+  return `<th aria-sort="${on ? (R.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}"><button data-act="rsSort" data-k="${k}">${esc(label)}${on ? ic(R.sort.dir > 0 ? 'sortUp' : 'sortDown') : ''}</button></th>`;
+}
+function viewResum() {
+  const R = S.resum;
+  let html = `<div class="panel"><form data-form="rsRange" class="row" style="align-items:flex-end;flex-wrap:wrap">
+    <div style="min-width:140px"><label for="rf">${esc(t('from'))}</label><input id="rf" name="from" type="date" value="${R.from}"></div>
+    <div style="min-width:140px"><label for="rt">${esc(t('to'))}</label><input id="rt" name="to" type="date" value="${R.to}"></div>
+    <div style="flex:0 0 auto;display:flex;gap:8px"><button class="btn" type="submit">${ic('refresh')}${esc(t('rsUpdate'))}</button><button class="btn teal" type="button" data-act="rsExport">${ic('down')}Excel</button></div></form></div>`;
+  if (R.loading || !R.data) return html + `<div class="spin">${esc(t('rsLoading'))}</div>`;
+  const D = R.data, rows = rsRows();
+  const people = rows.reduce((n, r) => n + (r.persones || 1), 0);
+  const uniq = new Set(rows.map(r => r.uid)).size;
+  const end = R.to < today() ? R.to : today();
+  let open = 0, covered = 0; const byDay = new Set(rows.map(r => r.data));
+  for (let d = parseYmd(R.from); ymd(d) <= end; d = addDays(d, 1)) { const k = ymd(d); if ((D.dies[k] || {}).bloquejat) continue; open++; if (byDay.has(k)) covered++; }
+  const pct = open ? Math.round(covered / open * 100) : 0;
+  const monday = d => ymd(addDays(d, -((d.getDay() + 6) % 7)));
+  const weeks = {}; for (let d = parseYmd(R.from); ymd(d) <= R.to; d = addDays(d, 7)) weeks[monday(d)] = 0;
+  weeks[monday(parseYmd(R.to))] = weeks[monday(parseYmd(R.to))] || 0;
+  rows.forEach(r => { const w = monday(parseYmd(r.data)); weeks[w] = (weeks[w] || 0) + 1; });
+  const wk = Object.keys(weeks).sort(), max = Math.max(1, ...Object.values(weeks)), thisW = monday(new Date());
+  html += `<div class="panel"><div class="stats">
+      <div class="stat"><b>${rows.length}</b><span>${esc(t('rsVisits'))}</span></div><div class="stat"><b>${people}</b><span>${esc(t('rsPeople'))}</span></div>
+      <div class="stat"><b>${uniq}</b><span>${esc(t('rsUnique'))}</span></div><div class="stat"><b>${pct}%</b><span>${esc(t('rsCover'))}</span></div></div>
+    <h3 class="sec-h" style="margin:18px 0 0;font-size:1rem">${esc(t('rsWeekly'))}</h3>
+    <div class="bars">${wk.map(w => `<div class="bar${w === thisW ? ' now' : ''}"><b>${weeks[w]}</b><i style="height:${Math.max(3, Math.round(weeks[w] / max * 100))}%"></i><span>${parseYmd(w).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' })}</span></div>`).join('')}</div></div>`;
+  const days = Array.from({ length: 7 }, (_, i) => ymd(addDays(parseYmd(R.week), i)));
+  const hrs = [...new Set([...(S.config.hores || []), ...rows.filter(r => days.includes(r.data)).map(r => r.hora)])].sort((a, b) => a - b);
+  html += `<div class="panel"><div class="weeknav"><button class="nav" data-act="rsWeek" data-dir="-1" aria-label="${esc(t('prevW'))}">${ic('left')}</button>
+    <b>${esc(t('weekOf', { d: parseYmd(R.week).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) }))}</b>
+    <button class="nav" data-act="rsWeek" data-dir="1" aria-label="${esc(t('nextW'))}">${ic('right')}</button></div>
+    <div class="tbl-wrap"><table class="tbl gw"><thead><tr><th></th>${days.map(d => `<th><span class="cap">${esc(parseYmd(d).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric' }))}</span></th>`).join('')}</tr></thead><tbody>
+    ${hrs.map(h => `<tr><th>${pad(h)}h</th>${days.map(d => (D.dies[d] || {}).bloquejat ? `<td class="x" aria-label="${esc(t('lgClosed'))}"></td>` : `<td>${rows.filter(r => r.data === d && r.hora === h).map(r => `<span class="tag n${(r.n || 0) % 3}">${esc(r.nom)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div></div>`;
+  html += `<div class="panel"><h3 class="sec-h" style="margin:0 0 10px;font-size:1.05rem">${ic('cal')}${esc(t('rsTable'))}</h3>
+    <input type="text" id="rsFilter" placeholder="${esc(t('rsFilter'))}" value="${esc(R.filter)}" aria-label="${esc(t('rsFilter'))}">
+    <div class="tbl-wrap"><table class="tbl"><thead><tr>${rsHead('data', t('xlsDate'))}<th>${esc(t('xlsSlot'))}</th>${rsHead('nom', t('xlsName'))}${rsHead('tel', t('xlsPhone'))}${rsHead('persones', t('rsPersShort'))}${rsHead('relacio', t('xlsRel'))}${rsHead('fb', t('xlsFb'))}<th>${esc(t('xlsComment'))}</th></tr></thead>
+    <tbody id="rsBody">${rsTableBody()}</tbody></table></div></div>`;
+  const vmap = {};
+  rows.forEach(r => { const m = vmap[r.uid] || (vmap[r.uid] = { nom: (D.contacts[r.uid] || {}).nom || r.nom, tel: r.tel, n: 0, p: 0, last: '', fb: { molt_be: 0, be: 0, cansat: 0 } }); m.n++; m.p += r.persones || 1; if (r.data > m.last) m.last = r.data; if (r.fb) m.fb[r.fb]++; });
+  const vl = Object.values(vmap).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+  html += `<div class="panel"><h3 class="sec-h" style="margin:0 0 10px;font-size:1.05rem">${ic('users')}${esc(t('rsVisitors'))}</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${esc(t('xlsName'))}</th><th>${esc(t('xlsPhone'))}</th><th>${esc(t('rsTimes'))}</th><th>${esc(t('rsPeople'))}</th><th>${esc(t('rsLast'))}</th><th>${esc(t('xlsFb'))}</th></tr></thead><tbody>
+    ${vl.length ? vl.map(m => `<tr><td>${esc(m.nom)}</td><td class="nw">${esc(m.tel)}</td><td>${m.n}</td><td>${m.p}</td><td class="nw">${m.last ? parseYmd(m.last).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' }) : ''}</td><td>${['molt_be', 'be', 'cansat'].filter(k => m.fb[k]).map(k => fbChip(k, m.fb[k])).join(' ')}</td></tr>`).join('') : `<tr><td colspan="6" class="muted">${esc(t('rsNone'))}</td></tr>`}
+    </tbody></table></div></div>`;
+  return html;
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'rsFilter' && S.resum) { S.resum.filter = e.target.value; const b = document.getElementById('rsBody'); if (b) b.innerHTML = rsTableBody(); }
+});
 
 let inviteUrl = '';
 async function afterAdminRender() {
@@ -879,6 +1077,12 @@ document.addEventListener('click', async e => {
     else if (act === 'adminDel') { if (await confirmDlg(t('deleteQ', { nom: el.dataset.nom }), t('yesCancel'))) { await S.db.cancelar(el.dataset.id); toast(t('deleted')); } }
     else if (act === 'editDay') editDayDlg(el.dataset.d);
     else if (act === 'selDay') { S.selDay = el.dataset.d; render(); }
+    else if (act === 'tab') { S.admTab = el.dataset.t; if (S.admTab === 'sum' && !S.resum) { S.resum = rsDefaults(); loadResum(); } render(); }
+    else if (act === 'rsSort') { const k = el.dataset.k; S.resum.sort = { k, dir: S.resum.sort.k === k ? -S.resum.sort.dir : 1 }; render(); }
+    else if (act === 'rsWeek') { S.resum.week = ymd(addDays(parseYmd(S.resum.week), 7 * +el.dataset.dir)); render(); }
+    else if (act === 'rsExport') await exportExcel(S.resum.from, S.resum.to);
+    else if (act === 'fb') feedbackDlg(el.dataset.id, el.dataset.v);
+    else if (act === 'fbHide') { const h = JSON.parse(localStorage.getItem('visites-fb-hide') || '[]'); h.push(el.dataset.id); localStorage.setItem('visites-fb-hide', JSON.stringify(h)); render(); }
     else if (act === 'prevMonth' || act === 'nextMonth') {
       S.month = new Date(S.month.getFullYear(), S.month.getMonth() + (act === 'nextMonth' ? 1 : -1), 1);
       const ms = ymd(S.month), me = ymd(new Date(S.month.getFullYear(), S.month.getMonth() + 1, 0));
@@ -928,6 +1132,7 @@ document.addEventListener('submit', async e => {
       await S.db.saveConfig({ hores, capacitat: cap, diesVista: dies }); toast(t('saved'));
     }
     else if (kind === 'export') await exportExcel(f.from.value, f.to.value);
+    else if (kind === 'rsRange') { if (!f.from.value || !f.to.value || f.from.value > f.to.value) { toast(t('err')); return; } S.resum.from = f.from.value; S.resum.to = f.to.value; const fd = parseYmd(f.from.value); S.resum.week = ymd(addDays(fd, -((fd.getDay() + 6) % 7))); if (document.activeElement) document.activeElement.blur(); await loadResum(); }
   } catch (er) { console.warn(er); toast(t('err')); }
   finally { if (btn && document.contains(btn)) btn.disabled = false; }
 });
@@ -964,13 +1169,15 @@ async function exportExcel(from, to) {
   const vs = (await S.db.listVisites(from, to)).sort((a, b) => (a.data + pad(a.hora) + a.n).localeCompare(b.data + pad(b.hora) + b.n));
   if (!vs.length) { toast(t('exportEmpty')); return; }
   const contacts = await S.db.getContactes([...new Set(vs.map(v => v.uid))]);
+  const fbs = await S.db.listFeedback(from, to).catch(() => ({}));
   const rows = vs.map(v => ({
     [t('xlsDate')]: parseYmd(v.data).toLocaleDateString(locale()), [t('xlsDay')]: weekday(v.data), [t('xlsSlot')]: slotLabel(v.hora),
     [t('xlsName')]: v.nom, [t('xlsPhone')]: (contacts[v.uid] || {}).telefon || '', [t('xlsPeople')]: v.persones,
-    [t('xlsRel')]: relLabel(v.relacio), [t('xlsComment')]: v.comentari || ''
+    [t('xlsRel')]: relLabel(v.relacio), [t('xlsComment')]: v.comentari || '',
+    [t('xlsFb')]: (fbs[v.id] && fbs[v.id].valoracio) ? t('fb_' + fbs[v.id].valoracio) : '', [t('xlsFbNote')]: (fbs[v.id] && fbs[v.id].nota) || ''
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 24 }, { wch: 15 }, { wch: 9 }, { wch: 10 }, { wch: 40 }];
+  ws['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 24 }, { wch: 15 }, { wch: 9 }, { wch: 10 }, { wch: 40 }, { wch: 16 }, { wch: 40 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Visites');
   const name = `visites_${from}_${to}.xlsx`;
   const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });

@@ -86,6 +86,29 @@ service cloud.firestore {
         && !(d.hora in dia.get('horesTancades', []));
     }
 
+    // Comentari voluntari de com ha anat la visita: només l'autor i els administradors el veuen.
+    function visitaMeva(vid) {
+      return signedIn() && exists(/databases/$(db)/documents/visites/$(vid))
+        && get(/databases/$(db)/documents/visites/$(vid)).data.uid == request.auth.uid;
+    }
+    match /feedback/{vid} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create, update: if visitaMeva(vid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'hora', 'nom', 'valoracio', 'nota', 'creat'])
+        && request.resource.data.valoracio in ['molt_be', 'be', 'cansat']
+        && (!('nota' in request.resource.data) || (request.resource.data.nota is string && request.resource.data.nota.size() <= 500));
+      allow delete: if isAdmin();
+    }
+    // "Alegries": només la data de les visites que han anat bé, per al missatge positiu que veu tothom.
+    match /alegries/{vid} {
+      allow read: if canRead();
+      allow create, update: if visitaMeva(vid)
+        && request.resource.data.keys().hasOnly(['data'])
+        && request.resource.data.data is string;
+      allow delete: if isAdmin() || visitaMeva(vid);
+    }
+
     match /tokens/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
