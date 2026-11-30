@@ -176,6 +176,9 @@ dialog .row{align-items:flex-end}
 .dlg-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--wool);color:#fff;padding:12px 18px;border-radius:99px;font-size:.95rem;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 24px -6px rgba(0,0,0,.3)}
 .spin{padding:80px 0;text-align:center;color:var(--muted)}
+.sugg-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;border:none;border-radius:99px;min-height:50px;padding:12px 18px;background:var(--mustard);color:var(--wool);font-weight:800;box-shadow:0 8px 24px -6px rgba(0,0,0,.35)}
+.sugg-fab:hover{background:#eeb43d}
+body:has(.sugg-fab) .page{padding-bottom:96px}
 .btn.light{background:#fff;color:var(--wool)}
 .btn.light:hover{background:var(--ground)}
 .together.joy{margin-top:8px;color:#f4eff8}
@@ -264,6 +267,8 @@ const T = {
     closeDay:'Tancar tot el dia', hoursOfDay:'Franges d\'aquest dia', hNormal:'Normal', hOpen:'Oberta', hClosed:'Tancada',
     deleteQ:'Esborrar la visita de {nom}?', deleted:'Visita esborrada.',
     demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
+    draftBanner:"ESBORRANY de proves: les dades són d'exemple i només es guarden en aquest mòbil. Prova-ho tot, també Administració.", draftReset:"Reiniciar l'exemple",
+    suggBtn:"Suggereix una millora", suggTitle:"Què milloraries?", suggText:"Explica què canviaries, afegiries o treuries", suggTextPh:"Ex.: voldria poder veure qui ha vingut el mes passat", suggName:"El teu nom (opcional)", suggSend:"Enviar suggeriment", suggThanks:"Gràcies! Ho hem rebut.", suggErr:"Escriu què milloraries.", suggWhere:"Pantalla: {p}",
     err:'Hi ha hagut un error. Torna-ho a provar.', offline:'Sense connexió.',
     pickDay:'Tria un dia del calendari.', lgFree:'Lliure', lgSome:'Amb gent', lgFull:'Complet', lgClosed:'Tancat', lgMine:'La teva visita', lgMost:'Quasi ple', lgOut:'No disponible',
     prevM:'Mes anterior', nextM:'Mes següent', until:'fins a les', helloTitle:'Hola!',
@@ -312,6 +317,8 @@ const T = {
     closeDay:'Cerrar todo el día', hoursOfDay:'Franjas de este día', hNormal:'Normal', hOpen:'Abierta', hClosed:'Cerrada',
     deleteQ:'¿Borrar la visita de {nom}?', deleted:'Visita borrada.',
     demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
+    draftBanner:"BORRADOR de prueba: los datos son de ejemplo y solo se guardan en este móvil. Pruébalo todo, también Administración.", draftReset:"Reiniciar el ejemplo",
+    suggBtn:"Sugiere una mejora", suggTitle:"¿Qué mejorarías?", suggText:"Explica qué cambiarías, añadirías o quitarías", suggTextPh:"Ej.: me gustaría ver quién vino el mes pasado", suggName:"Tu nombre (opcional)", suggSend:"Enviar sugerencia", suggThanks:"¡Gracias! Lo hemos recibido.", suggErr:"Escribe qué mejorarías.", suggWhere:"Pantalla: {p}",
     err:'Ha habido un error. Vuelve a intentarlo.', offline:'Sin conexión.',
     pickDay:'Elige un día del calendario.', lgFree:'Libre', lgSome:'Con gente', lgFull:'Completo', lgClosed:'Cerrado', lgMine:'Tu visita', lgMost:'Casi lleno', lgOut:'No disponible',
     prevM:'Mes anterior', nextM:'Mes siguiente', until:'hasta las', helloTitle:'¡Hola!',
@@ -348,14 +355,33 @@ const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:2, hor
 // ============================================================
 //  Capa de dades
 // ============================================================
-const DEMO = !self.FB_CONFIG || !self.FB_CONFIG.apiKey || new URLSearchParams(location.search).has('demo');
+// ESBORRANY: web de proves amb dades d'exemple i botó de suggeriments (config.js hi posa FORCE_DEMO).
+const DRAFT = !!self.FORCE_DEMO || new URLSearchParams(location.search).has('esborrany');
+const DEMO = DRAFT || !self.FB_CONFIG || !self.FB_CONFIG.apiKey || new URLSearchParams(location.search).has('demo');
+
+// Dades d'exemple (noms inventats) al voltant d'avui
+function sampleDemoData() {
+  const add = i => ymd(addDays(new Date(), i));
+  const db = { config: { ...DEFAULT_CONFIG, titol: 'Visites a casa', missatge: 'Gràcies per venir a fer-li companyia. Cada visita compta.' },
+    secret: { codi: 'demo' }, membres: {}, contactes: {}, visites: {}, dies: {}, tokens: {}, feedback: {}, alegries: {} };
+  const tel = { Laia: '611 222 333', Pere: '622 333 444', Marta: '633 444 555', Jordi: '644 555 666', 'Núria': '655 666 777', Oriol: '666 777 888', Carla: '677 888 999', Pau: '688 999 000' };
+  Object.keys(tel).forEach(n => { db.contactes['x' + n] = { nom: n, telefon: tel[n] }; });
+  const put = (i, h, n, nom, p, rel) => { const d = add(i); db.visites[`${d}_${h}_${n}`] = { data: d, hora: h, n, uid: 'x' + nom, nom, persones: p, relacio: rel || 'amic', comentari: '' }; };
+  put(-6, 17, 0, 'Laia', 2, 'familia'); put(-5, 18, 0, 'Pere', 1); put(-3, 16, 0, 'Marta', 1); put(-2, 17, 0, 'Laia', 1, 'familia'); put(-1, 18, 0, 'Pere', 1);
+  put(1, 16, 0, 'Marta', 1); put(1, 16, 1, 'Jordi', 2); put(1, 17, 0, 'Núria', 1, 'familia'); put(1, 17, 1, 'Oriol', 1); put(1, 18, 0, 'Carla', 3);
+  put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'feina');
+  const fb = (i, h, nom, val, nota) => { const d = add(i), k = `${d}_${h}_0`; db.feedback[k] = { uid: 'x' + nom, data: d, hora: h, nom, valoracio: val, nota }; if (val !== 'cansat') db.alegries[k] = { data: d }; };
+  fb(-6, 17, 'Laia', 'molt_be', 'Ha rigut molt amb les fotos'); fb(-5, 18, 'Pere', 'be', ''); fb(-2, 17, 'Laia', 'cansat', 'Estava una mica adormit');
+  db.dies[add(4)] = { bloquejat: true }; db.dies[add(2)] = { nota: 'Avui està una mica cansat: visites curtes, si us plau.' };
+  return db;
+}
 
 function makeDemoDB() {
   const KEY = 'visites-demo-db';
-  const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || (DRAFT ? sampleDemoData() : {
     config: { ...DEFAULT_CONFIG, titol:'Visites (demo)', missatge:'Gràcies per venir!' },
     secret: { codi:'demo' }, membres:{}, contactes:{}, visites:{}, dies:{}, tokens:{}
-  };
+  });
   let db = load();
   const listeners = new Set();
   const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); listeners.forEach(f => f()); };
@@ -553,6 +579,7 @@ async function boot() {
   const url = new URL(location.href);
   const c = url.searchParams.get('c');
   if (c) { localStorage.setItem('visites-codi', c.trim()); url.searchParams.delete('c'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  if (DRAFT && !localStorage.getItem('visites-codi')) localStorage.setItem('visites-codi', 'demo');
   if ('serviceWorker' in navigator) {
     try { S.swReg = await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('SW', e); }
   }
@@ -644,7 +671,8 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 
 function render() {
   const v = S.view;
-  let html = (S.db && S.db.demo) ? `<div class="demo">${esc(t('demo'))}</div>` : '';
+  let html = (S.db && S.db.demo) ? `<div class="demo">${esc(t(DRAFT ? 'draftBanner' : 'demo'))}${DRAFT ? ` <button class="linkbtn" style="color:inherit;min-height:0" data-act="resetDemo">${esc(t('draftReset'))}</button>` : ''}</div>` : '';
+  if (DRAFT && v !== 'loading') html += `<button class="sugg-fab" data-act="sugg">${ic('edit')}${esc(t('suggBtn'))}</button>`;
   if (v === 'loading') html += `<div class="spin">${esc(t('loading'))}</div>`;
   else if (v === 'noinvite') html += viewNoInvite();
   else if (v === 'join') html += viewJoin();
@@ -969,6 +997,38 @@ document.addEventListener('input', e => {
   if (e.target.id === 'rsFilter' && S.resum) { S.resum.filter = e.target.value; const b = document.getElementById('rsBody'); if (b) b.innerHTML = rsTableBody(); }
 });
 
+// ---------- Suggeriments (només a l'esborrany) ----------
+function suggWhere() {
+  if (S.view !== 'main') return S.view;
+  if (S.adminMode) return S.admTab === 'sum' ? 'admin · resum' : 'admin · calendari';
+  return 'calendari · ' + S.selDay;
+}
+async function sendSuggestion(data) {
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2';
+  const [{ initializeApp, getApps }, A, F] = await Promise.all([import(`${B}/firebase-app.js`), import(`${B}/firebase-auth.js`), import(`${B}/firebase-firestore.js`)]);
+  const app = getApps()[0] || initializeApp(self.FB_CONFIG);
+  const auth = A.getAuth(app);
+  if (!auth.currentUser) await A.signInAnonymously(auth);
+  await F.addDoc(F.collection(F.getFirestore(app), 'suggeriments'), { ...data, creat: F.serverTimestamp() });
+}
+function suggDlg() {
+  const where = suggWhere();
+  openDlg(`<h3>${esc(t('suggTitle'))}</h3><p class="fine">${esc(t('suggWhere', { p: where }))}</p>
+    <form data-dlg="sugg" novalidate><label for="sgt">${esc(t('suggText'))}</label><textarea id="sgt" name="text" maxlength="3000" placeholder="${esc(t('suggTextPh'))}" style="min-height:120px"></textarea>
+    <label for="sgn">${esc(t('suggName'))}</label><input id="sgn" name="nom" type="text" maxlength="60" value="${esc(localStorage.getItem('visites-sugg-nom') || '')}">
+    <div class="err" id="sgErr" role="alert"></div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('suggSend'))}</button></div></form>`);
+  const f = $dlg.querySelector('form'); $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const text = f.text.value.trim(), nom = f.nom.value.trim();
+    if (!text) { document.getElementById('sgErr').textContent = t('suggErr'); f.text.focus(); return; }
+    const b = f.querySelector('[type=submit]'); b.disabled = true;
+    try { await sendSuggestion({ text, nom, pantalla: where, idioma: lang }); localStorage.setItem('visites-sugg-nom', nom); closeDlg(); toast(t('suggThanks')); }
+    catch (er) { console.warn(er); document.getElementById('sgErr').textContent = t('err'); b.disabled = false; }
+  };
+}
+
 let inviteUrl = '';
 async function afterAdminRender() {
   if (inviteUrl) return;
@@ -1077,6 +1137,8 @@ document.addEventListener('click', async e => {
     else if (act === 'adminDel') { if (await confirmDlg(t('deleteQ', { nom: el.dataset.nom }), t('yesCancel'))) { await S.db.cancelar(el.dataset.id); toast(t('deleted')); } }
     else if (act === 'editDay') editDayDlg(el.dataset.d);
     else if (act === 'selDay') { S.selDay = el.dataset.d; render(); }
+    else if (act === 'sugg') suggDlg();
+    else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }
     else if (act === 'tab') { S.admTab = el.dataset.t; if (S.admTab === 'sum' && !S.resum) { S.resum = rsDefaults(); loadResum(); } render(); }
     else if (act === 'rsSort') { const k = el.dataset.k; S.resum.sort = { k, dir: S.resum.sort.k === k ? -S.resum.sort.dir : 1 }; render(); }
     else if (act === 'rsWeek') { S.resum.week = ymd(addDays(parseYmd(S.resum.week), 7 * +el.dataset.dir)); render(); }

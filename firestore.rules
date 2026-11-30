@@ -109,6 +109,17 @@ service cloud.firestore {
       allow delete: if isAdmin() || visitaMeva(vid);
     }
 
+    // Suggeriments de millora enviats des de l'esborrany: tothom en pot enviar, només els admins els llegeixen.
+    match /suggeriments/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['text', 'nom', 'pantalla', 'idioma', 'creat'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 3000
+        && (!('nom' in request.resource.data) || (request.resource.data.nom is string && request.resource.data.nom.size() <= 60))
+        && (!('pantalla' in request.resource.data) || (request.resource.data.pantalla is string && request.resource.data.pantalla.size() <= 80));
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
     match /tokens/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
