@@ -221,6 +221,7 @@ function makeDemoDB() {
     async saveConfig(p) { db.config = { ...db.config, ...p }; save(); },
     async saveDia(d, p) { db.dies[d] = { ...(db.dies[d]||{}), ...p }; save(); },
     async getSecret() { return db.secret.codi; },
+    async ensureConfig() {},
     async setSecret(codi) { db.secret.codi = codi; save(); },
     async getContactes(uids) { const o = {}; uids.forEach(u => o[u] = db.contactes[u] || {}); return o; },
     async saveToken() {},
@@ -312,6 +313,7 @@ async function makeFirebaseDB() {
     async saveConfig(p) { await F.setDoc(D('config', 'general'), p, { merge: true }); },
     async saveDia(d, p) { await F.setDoc(D('dies', d), p, { merge: true }); },
     async getSecret() { const s = await F.getDoc(D('config', 'secret')); return s.exists() ? s.data().codi : ''; },
+    async ensureConfig() { const s = await F.getDoc(D('config', 'general')); if (!s.exists()) { const { foto, ...rest } = DEFAULT_CONFIG; await F.setDoc(D('config', 'general'), rest); } },
     async setSecret(codi) { await F.setDoc(D('config', 'secret'), { codi }); },
     async getContactes(uids) {
       const o = {};
@@ -571,6 +573,7 @@ let inviteUrl = '';
 async function afterAdminRender() {
   if (inviteUrl) return;
   try {
+    await S.db.ensureConfig();
     let codi = await S.db.getSecret();
     if (!codi) { codi = newCode(); await S.db.setSecret(codi); }
     inviteUrl = location.origin + location.pathname + '?c=' + encodeURIComponent(codi);
