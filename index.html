@@ -176,6 +176,16 @@ dialog .row{align-items:flex-end}
 .dlg-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--wool);color:#fff;padding:12px 18px;border-radius:99px;font-size:.95rem;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 24px -6px rgba(0,0,0,.3)}
 .spin{padding:80px 0;text-align:center;color:var(--muted)}
+.music{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:41;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.music[hidden]{display:none}
+.music-panel{width:min(340px,calc(100vw - 32px));border-radius:14px;overflow:hidden;background:var(--wool);box-shadow:0 10px 30px -8px rgba(0,0,0,.4)}
+.music-panel[hidden]{display:none}
+.music-panel iframe{display:block;width:100%;height:80px;border:0}
+.music-btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:99px;min-height:50px;padding:12px 18px;background:var(--wool);color:#fff;font-weight:800;box-shadow:0 8px 24px -6px rgba(0,0,0,.35)}
+.music-btn:hover{background:var(--wool-2)}
+.music-btn .ic{color:var(--mustard)}
+body:has(.music:not([hidden])) .page{padding-bottom:110px}
+@media(max-width:560px){.music-btn span{display:none}.music-btn{padding:12px 15px}}
 .sugg-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;border:none;border-radius:99px;min-height:50px;padding:12px 18px;background:var(--mustard);color:var(--wool);font-weight:800;box-shadow:0 8px 24px -6px rgba(0,0,0,.35)}
 .sugg-fab:hover{background:#eeb43d}
 body:has(.sugg-fab) .page{padding-bottom:96px}
@@ -268,6 +278,7 @@ const T = {
     deleteQ:'Esborrar la visita de {nom}?', deleted:'Visita esborrada.',
     demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
     draftBanner:"ESBORRANY de proves: les dades són d'exemple i només es guarden en aquest mòbil. Prova-ho tot, també Administració.", draftReset:"Reiniciar l'exemple",
+    musicBtn:"Música", musicHide:"Amagar", songLabel:"Cançó (enllaç de Spotify)", songHelp:"A Spotify, toca Compartir › Copiar enllaç i enganxa'l aquí. Deixa-ho buit per no posar música.", songErr:"Aquest enllaç de Spotify no és vàlid.",
     suggBtn:"Suggereix una millora", suggTitle:"Què milloraries?", suggText:"Explica què canviaries, afegiries o treuries", suggTextPh:"Ex.: voldria poder veure qui ha vingut el mes passat", suggName:"El teu nom (opcional)", suggSend:"Enviar suggeriment", suggThanks:"Gràcies! Ho hem rebut.", suggErr:"Escriu què milloraries.", suggWhere:"Pantalla: {p}",
     err:'Hi ha hagut un error. Torna-ho a provar.', offline:'Sense connexió.',
     pickDay:'Tria un dia del calendari.', lgFree:'Lliure', lgSome:'Amb gent', lgFull:'Complet', lgClosed:'Tancat', lgMine:'La teva visita', lgMost:'Quasi ple', lgOut:'No disponible',
@@ -318,6 +329,7 @@ const T = {
     deleteQ:'¿Borrar la visita de {nom}?', deleted:'Visita borrada.',
     demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
     draftBanner:"BORRADOR de prueba: los datos son de ejemplo y solo se guardan en este móvil. Pruébalo todo, también Administración.", draftReset:"Reiniciar el ejemplo",
+    musicBtn:"Música", musicHide:"Ocultar", songLabel:"Canción (enlace de Spotify)", songHelp:"En Spotify, toca Compartir › Copiar enlace y pégalo aquí. Déjalo vacío para no poner música.", songErr:"Este enlace de Spotify no es válido.",
     suggBtn:"Sugiere una mejora", suggTitle:"¿Qué mejorarías?", suggText:"Explica qué cambiarías, añadirías o quitarías", suggTextPh:"Ej.: me gustaría ver quién vino el mes pasado", suggName:"Tu nombre (opcional)", suggSend:"Enviar sugerencia", suggThanks:"¡Gracias! Lo hemos recibido.", suggErr:"Escribe qué mejorarías.", suggWhere:"Pantalla: {p}",
     err:'Ha habido un error. Vuelve a intentarlo.', offline:'Sin conexión.',
     pickDay:'Elige un día del calendario.', lgFree:'Libre', lgSome:'Con gente', lgFull:'Completo', lgClosed:'Cerrado', lgMine:'Tu visita', lgMost:'Casi lleno', lgOut:'No disponible',
@@ -350,7 +362,13 @@ const dayLabel = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long',
 const weekday = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long' });
 const slotLabel = h => `${pad(h)}:00–${pad(h+1)}:00`;
 
-const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:2, hores:[16,17,18,19], diesVista:14 };
+const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:2, hores:[16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv' };
+
+// Reproductor oficial de Spotify (Spotify té els drets; sense compte se'n sent un fragment)
+function spotifyEmbed(url) {
+  const m = String(url || '').match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode)\/([A-Za-z0-9]{22})/);
+  return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator` : '';
+}
 
 // ============================================================
 //  Capa de dades
@@ -664,10 +682,43 @@ const IC = {
   edit:'<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/>', send:'<path d="M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   refresh:'<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/>', check:'<path d="M5 12l5 5L20 7"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>', chart:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
   sortUp:'<path d="M8 14l4-4 4 4"/>', sortDown:'<path d="M8 10l4 4 4-4"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+// Reproductor flotant: viu fora de #app perquè els redibuixos no tallin la música
+function syncMusic() {
+  const src = spotifyEmbed(S.config.canco);
+  let box = document.getElementById('music');
+  const show = !!src && S.view === 'main';
+  if (!box) {
+    if (!show) return;
+    box = document.createElement('div'); box.id = 'music'; box.className = 'music';
+    box.innerHTML = `<div class="music-panel" hidden></div><button class="music-btn" data-act="music" aria-expanded="false">${ic('music')}<span></span></button>`;
+    document.body.appendChild(box);
+    if (!localStorage.getItem('visites-music-seen')) { localStorage.setItem('visites-music-seen', '1'); toggleMusic(true); }
+  }
+  box.hidden = !show;
+  if (!show) return;
+  const panel = box.querySelector('.music-panel'), btn = box.querySelector('.music-btn');
+  btn.querySelector('span').textContent = panel.hidden ? t('musicBtn') : t('musicHide');
+  btn.setAttribute('aria-label', panel.hidden ? t('musicBtn') : t('musicHide'));
+  const fr = panel.querySelector('iframe');
+  if (fr && fr.dataset.src !== src) { fr.src = src; fr.dataset.src = src; }
+}
+function toggleMusic(open) {
+  const box = document.getElementById('music'); if (!box) return;
+  const panel = box.querySelector('.music-panel'), btn = box.querySelector('.music-btn');
+  const willOpen = open !== undefined ? open : panel.hidden;
+  if (willOpen && !panel.querySelector('iframe')) {
+    const src = spotifyEmbed(S.config.canco);
+    panel.innerHTML = `<iframe title="Spotify" data-src="${src}" src="${src}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+  }
+  panel.hidden = !willOpen; btn.setAttribute('aria-expanded', String(willOpen));
+  syncMusic();
+}
 
 function render() {
   const v = S.view;
@@ -683,6 +734,7 @@ function render() {
   if (active && active.closest && active.closest('form[data-form]') && $app.contains(active) && v === 'main') { pendingRender = true; return; }
   $app.innerHTML = html;
   if (v === 'main' && S.adminMode) afterAdminRender();
+  syncMusic();
 }
 let pendingRender = false;
 document.addEventListener('focusout', () => { if (pendingRender) setTimeout(() => { if (pendingRender) { pendingRender = false; render(); } }, 300); });
@@ -876,6 +928,8 @@ function viewAdmin() {
   right += `<div class="panel"><h3>${ic('brush')}${esc(t('look'))}</h3><form data-form="look">
     <label for="lt">${esc(t('title'))}</label><input id="lt" name="titol" type="text" maxlength="60" value="${esc(c.titol)}">
     <label for="lm">${esc(t('message'))}</label><textarea id="lm" name="missatge" maxlength="500">${esc(c.missatge)}</textarea>
+    <label for="lsong">${esc(t('songLabel'))}</label><input id="lsong" name="canco" type="text" inputmode="url" value="${esc(c.canco || '')}" placeholder="https://open.spotify.com/track/…">
+    <p class="fine" style="margin-top:6px">${esc(t('songHelp'))}</p>
     <label for="photoIn">${esc(t('photo'))}</label><div class="photo-pick">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : ''}<input type="file" accept="image/*" id="photoIn"></div>
     <button class="btn" style="margin-top:14px" type="submit">${esc(t('save'))}</button></form></div>`;
   right += `<div class="panel"><h3>${ic('clock')}${esc(t('schedule'))}</h3><form data-form="sched">
@@ -1138,6 +1192,7 @@ document.addEventListener('click', async e => {
     else if (act === 'editDay') editDayDlg(el.dataset.d);
     else if (act === 'selDay') { S.selDay = el.dataset.d; render(); }
     else if (act === 'sugg') suggDlg();
+    else if (act === 'music') toggleMusic();
     else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }
     else if (act === 'tab') { S.admTab = el.dataset.t; if (S.admTab === 'sum' && !S.resum) { S.resum = rsDefaults(); loadResum(); } render(); }
     else if (act === 'rsSort') { const k = el.dataset.k; S.resum.sort = { k, dir: S.resum.sort.k === k ? -S.resum.sort.dir : 1 }; render(); }
@@ -1179,7 +1234,9 @@ document.addEventListener('submit', async e => {
     }
     else if (kind === 'look') {
       btn.disabled = true;
-      const p = { titol: f.titol.value.trim() || 'Visites', missatge: f.missatge.value.trim() };
+      const canco = f.canco.value.trim();
+      if (canco && !spotifyEmbed(canco)) { toast(t('songErr')); btn.disabled = false; f.canco.focus(); return; }
+      const p = { titol: f.titol.value.trim() || 'Visites', missatge: f.missatge.value.trim(), canco };
       const file = document.getElementById('photoIn').files[0];
       if (file) p.foto = await resizeImage(file, 640, 0.82);
       document.activeElement && document.activeElement.blur();
