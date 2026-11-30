@@ -1,7 +1,7 @@
 // Service worker: avisos (Firebase Cloud Messaging) + funcionament bàsic sense connexió.
 importScripts('./config.js');
-const CACHE = 'visites-v1';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png'];
+const CACHE = 'visites-v2';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './fonts/bricolage-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));

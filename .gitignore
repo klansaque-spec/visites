@@ -1,3 +1,9 @@
 __pycache__/
 *.json.key
 serviceAccount*.json
+.impeccable/serve.log
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/payload.json
+.impeccable/brief-body.md
+.impeccable/icon-prompt.txt
