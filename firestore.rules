@@ -1,0 +1,98 @@
+rules_version = '2';
+// Regles de seguretat de l'app de visites.
+// - Sense l'enllaç d'invitació (codi) no es pot llegir res.
+// - Els telèfons només els veuen el propi visitant i els administradors.
+// - Cadascú només pot anul·lar les seves visites; els administradors, totes.
+// - La capacitat per franja es garanteix aquí (n < capacitat), no al mòbil.
+// - Administradors: documents admins/{email} creats a mà des de la consola.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/admins/$(request.auth.token.email.lower()));
+    }
+    function isMembre() { return signedIn() && exists(/databases/$(db)/documents/membres/$(request.auth.uid)); }
+    function canRead() { return isMembre() || isAdmin(); }
+    function cfg() { return get(/databases/$(db)/documents/config/general).data; }
+    function diaData(d) {
+      return exists(/databases/$(db)/documents/dies/$(d)) ? get(/databases/$(db)/documents/dies/$(d)).data : {};
+    }
+
+    match /admins/{email} {
+      allow read: if signedIn() && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+
+    match /config/general {
+      allow read: if canRead();
+      allow write: if isAdmin();
+    }
+    match /config/secret {
+      allow read, write: if isAdmin();
+    }
+    match /config/{other} {
+      allow read, write: if false;   // config/estat: només l'script d'avisos
+    }
+
+    match /membres/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['codi', 'creat'])
+        && request.resource.data.codi is string
+        && request.resource.data.codi == get(/databases/$(db)/documents/config/secret).data.codi;
+      allow delete: if isAdmin();
+    }
+
+    match /contactes/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && (existsAfter(/databases/$(db)/documents/membres/$(uid)) || isAdmin())
+        && request.resource.data.keys().hasOnly(['nom', 'telefon', 'actualitzat'])
+        && request.resource.data.nom is string && request.resource.data.nom.size() > 0 && request.resource.data.nom.size() <= 60
+        && request.resource.data.telefon is string && request.resource.data.telefon.size() <= 30;
+      allow delete: if isAdmin();
+    }
+
+    match /dies/{d} {
+      allow read: if canRead();
+      allow write: if isAdmin();
+    }
+
+    match /visites/{id} {
+      allow read: if canRead();
+      allow create: if canRead() && validVisita(id);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+    }
+    function validVisita(id) {
+      let d = request.resource.data;
+      let c = cfg();
+      let dia = diaData(d.data);
+      return d.keys().hasOnly(['data', 'hora', 'n', 'uid', 'nom', 'persones', 'relacio', 'comentari', 'creat'])
+        && d.keys().hasAll(['data', 'hora', 'n', 'uid', 'nom', 'persones'])
+        && d.uid == request.auth.uid
+        && d.data is string && d.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.hora is int && d.n is int && d.n >= 0 && d.n < c.capacitat
+        && id == d.data + '_' + string(d.hora) + '_' + string(d.n)
+        && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 60
+        && d.persones is int && d.persones >= 1 && d.persones <= 10
+        && (!('comentari' in d) || (d.comentari is string && d.comentari.size() <= 300))
+        && (!('relacio' in d) || d.relacio in ['familia', 'amic', 'feina', 'altres'])
+        && (d.hora in c.hores || d.hora in dia.get('horesObertes', []))
+        && !(dia.get('bloquejat', false))
+        && !(d.hora in dia.get('horesTancades', []));
+    }
+
+    match /tokens/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['token', 'idioma', 'admin', 'actualitzat'])
+        && request.resource.data.token is string
+        && request.resource.data.admin == isAdmin();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

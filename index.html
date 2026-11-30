@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c2643c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Visites">
+<title>Visites</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#fbf6f0; --card:#fff; --ink:#3b2f2a; --muted:#8a7a70; --line:#eadfd4;
+  --accent:#c2643c; --accent-ink:#fff; --accent-soft:#f7e3d8;
+  --free:#3f7d5a; --free-soft:#e3f1e8; --full:#a39890; --danger:#b23b3b; --danger-soft:#f8e1e1;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:620px;margin:0 auto;padding:12px 14px 80px}
+h1{font-size:1.45rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:1.4em 0 .5em}
+h3{font-size:1rem;margin:0}
+p{margin:.4em 0}
+.muted{color:var(--muted);font-size:.9rem}
+.topbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}
+.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+.hero{background:var(--card);border-radius:var(--r);padding:16px;display:flex;gap:14px;align-items:center;border:1px solid var(--line)}
+.hero img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--accent-soft)}
+.hero .ph{width:84px;height:84px;border-radius:50%;flex:none;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:var(--accent)}
+.msg{white-space:pre-wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0}
+.cap{display:inline-block}.cap::first-letter,.day h3::first-letter{text-transform:uppercase}
+.day .nota{background:#fff7e6;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.92rem}
+.slot{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:none}
+.slot .h{font-weight:600;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slot .who{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.tag{background:var(--accent-soft);color:#7a3a1f;border-radius:999px;padding:3px 10px;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+.tag.mine{background:var(--accent);color:#fff}
+.tag button{border:none;background:none;color:inherit;font-size:1rem;padding:0 2px;cursor:pointer;line-height:1}
+.free{color:var(--free);font-size:.85rem}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:7px 12px;font-size:.88rem;border-radius:10px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.green{background:var(--free)}
+.btn.danger{background:var(--danger)}
+.btn.block{width:100%;display:block}
+.btn:disabled{background:var(--full);cursor:default}
+.badge{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 4px}
+input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.err{color:var(--danger);font-size:.88rem;margin-top:6px}
+dialog{border:none;border-radius:18px;padding:18px;width:min(560px,94vw);max-height:90vh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(40,25,15,.45)}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#3b2f2a;color:#fff;padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:50;max-width:90vw;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.hours label{font-weight:400;margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.hours select{padding:6px}
+.demo{background:#fff3cd;border:1px solid #f0d98a;border-radius:10px;padding:8px 10px;font-size:.85rem;margin-bottom:8px}
+.info{background:var(--free-soft);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.footer{text-align:center;margin-top:30px}
+.linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:.85rem;cursor:pointer}
+.center{text-align:center}
+.spin{padding:60px 0;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin">…</div></div>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script type="module">
+/* ============================================================
+   Visites — app per organitzar visites d'amics i família.
+   Tot el codi és aquí. Capa de dades: Firebase (real) o Demo (local).
+   ============================================================ */
+
+// ---------- Traduccions ----------
+const T = {
+  ca: {
+    loading:'Carregant…', lang:'Castellano', admin:'Administració', exitAdmin:'Sortir d\'administració',
+    noInvite:'Per entrar necessites l\'enllaç d\'invitació. Demana\'l a la família.',
+    welcome:'Benvingut/da!', joinIntro:'Abans de començar, digues-nos qui ets. Només ho hauràs de fer una vegada en aquest mòbil.',
+    name:'El teu nom', namePh:'Ex.: Anna Puig', phone:'Telèfon', phonePh:'Ex.: 600 123 456', enter:'Entrar',
+    errName:'Escriu el teu nom.', errPhone:'Escriu un telèfon vàlid.', errCode:'L\'enllaç d\'invitació no és vàlid o ha caducat. Demana\'n un de nou.',
+    calendar:'Tria quan vols venir', myVisits:'Les meves visites', noMine:'Encara no t\'has apuntat a cap visita.',
+    signUp:'Apuntar-m\'hi', full:'Completa', closed:'Tancat', dayClosed:'Aquest dia no hi ha visites.',
+    freeN:'{n} lloc lliure', freeNs:'{n} llocs lliures', youreIn:'Ja hi ets',
+    bookTitle:'Apuntar-se a la visita', people:'Quantes persones veniu?', relation:'Relació amb ell',
+    rel_familia:'Família', rel_amic:'Amic/ga', rel_feina:'Feina', rel_altres:'Altres',
+    comment:'Comentari (opcional)', commentPh:'Ex.: portarem el diari', cancel:'Tornar', confirm:'Confirmar',
+    booked:'Fet! T\'esperem.', slotTaken:'Ostres, aquesta franja s\'acaba d\'omplir. Tria\'n una altra.',
+    cancelVisit:'Anul·lar', cancelQ:'Segur que vols anul·lar aquesta visita?', yesCancel:'Sí, anul·lar', cancelled:'Visita anul·lada.',
+    lostId:'Si canvies de mòbil o esborres les dades del navegador, no podràs anul·lar les teves visites des d\'aquí: avisa la Maki i ho farà ella.',
+    notifOn:'Activar avisos', notifTitle:'Avisos', notifDesc:'Et recordarem la visita el dia abans al vespre i 2 hores abans.',
+    notifActive:'Avisos activats en aquest mòbil ✓', notifDenied:'Els avisos estan bloquejats. Activa\'ls a la configuració del mòbil.',
+    notifUnsupported:'Aquest navegador no permet avisos.',
+    iosInstall:'Per rebre avisos a l\'iPhone, primer instal·la l\'app: toca el botó Compartir (el quadrat amb la fletxa) i després «Afegir a la pantalla d\'inici». Obre-la des de la icona i torna a tocar «Activar avisos».',
+    install:'Instal·la l\'app al mòbil', installAndroid:'Al menú del navegador (⋮) tria «Instal·lar aplicació» o «Afegir a la pantalla d\'inici».',
+    people1:'{n} pers.', you:'tu',
+    adminLogin:'Entra amb el teu compte de Google per administrar.', googleBtn:'Entrar amb Google',
+    notAdmin:'Aquest compte no té permisos d\'administració.', adminTitle:'Panell d\'administració',
+    invite:'Enllaç d\'invitació', inviteDesc:'Comparteix aquest enllaç pel WhatsApp. Només qui el tingui podrà entrar.',
+    copy:'Copiar', copied:'Copiat!', whatsapp:'Enviar per WhatsApp', newCode:'Canviar l\'enllaç',
+    newCodeQ:'Si canvies l\'enllaç, el vell deixarà de servir per a gent nova (qui ja hi és continua entrant). Continuar?',
+    look:'Aspecte', title:'Títol', message:'Missatge de benvinguda', photo:'Foto', changePhoto:'Canviar foto', save:'Desar', saved:'Desat ✓',
+    schedule:'Horari', capacity:'Grups màxims per franja', baseHours:'Franges habituals (cada dia)', daysAhead:'Dies que es poden reservar per endavant',
+    export:'Exportar a Excel', from:'Des de', to:'Fins a', exportBtn:'Descarregar Excel', exportEmpty:'No hi ha visites en aquest període.',
+    editDay:'Editar dia', dayNote:'Nota del dia (la veu tothom)', dayNotePh:'Ex.: avui està cansat, visites curtes',
+    closeDay:'Tancar tot el dia', hoursOfDay:'Franges d\'aquest dia', hNormal:'Normal', hOpen:'Oberta', hClosed:'Tancada',
+    deleteQ:'Esborrar la visita de {nom}?', deleted:'Visita esborrada.',
+    demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
+    err:'Hi ha hagut un error. Torna-ho a provar.', offline:'Sense connexió.',
+    xlsDate:'Data', xlsDay:'Dia', xlsSlot:'Franja', xlsName:'Nom', xlsPhone:'Telèfon', xlsPeople:'Persones', xlsRel:'Relació', xlsComment:'Comentari',
+  },
+  es: {
+    loading:'Cargando…', lang:'Català', admin:'Administración', exitAdmin:'Salir de administración',
+    noInvite:'Para entrar necesitas el enlace de invitación. Pídeselo a la familia.',
+    welcome:'¡Bienvenido/a!', joinIntro:'Antes de empezar, dinos quién eres. Solo tendrás que hacerlo una vez en este móvil.',
+    name:'Tu nombre', namePh:'Ej.: Ana Puig', phone:'Teléfono', phonePh:'Ej.: 600 123 456', enter:'Entrar',
+    errName:'Escribe tu nombre.', errPhone:'Escribe un teléfono válido.', errCode:'El enlace de invitación no es válido o ha caducado. Pide uno nuevo.',
+    calendar:'Elige cuándo quieres venir', myVisits:'Mis visitas', noMine:'Todavía no te has apuntado a ninguna visita.',
+    signUp:'Apuntarme', full:'Completa', closed:'Cerrado', dayClosed:'Este día no hay visitas.',
+    freeN:'{n} plaza libre', freeNs:'{n} plazas libres', youreIn:'Ya estás',
+    bookTitle:'Apuntarse a la visita', people:'¿Cuántas personas venís?', relation:'Relación con él',
+    rel_familia:'Familia', rel_amic:'Amigo/a', rel_feina:'Trabajo', rel_altres:'Otros',
+    comment:'Comentario (opcional)', commentPh:'Ej.: traeremos el periódico', cancel:'Volver', confirm:'Confirmar',
+    booked:'¡Hecho! Te esperamos.', slotTaken:'Vaya, esta franja se acaba de llenar. Elige otra.',
+    cancelVisit:'Anular', cancelQ:'¿Seguro que quieres anular esta visita?', yesCancel:'Sí, anular', cancelled:'Visita anulada.',
+    lostId:'Si cambias de móvil o borras los datos del navegador, no podrás anular tus visitas desde aquí: avisa a Maki y lo hará ella.',
+    notifOn:'Activar avisos', notifTitle:'Avisos', notifDesc:'Te recordaremos la visita el día antes por la noche y 2 horas antes.',
+    notifActive:'Avisos activados en este móvil ✓', notifDenied:'Los avisos están bloqueados. Actívalos en la configuración del móvil.',
+    notifUnsupported:'Este navegador no permite avisos.',
+    iosInstall:'Para recibir avisos en el iPhone, primero instala la app: toca el botón Compartir (el cuadrado con la flecha) y luego «Añadir a pantalla de inicio». Ábrela desde el icono y vuelve a tocar «Activar avisos».',
+    install:'Instala la app en el móvil', installAndroid:'En el menú del navegador (⋮) elige «Instalar aplicación» o «Añadir a pantalla de inicio».',
+    people1:'{n} pers.', you:'tú',
+    adminLogin:'Entra con tu cuenta de Google para administrar.', googleBtn:'Entrar con Google',
+    notAdmin:'Esta cuenta no tiene permisos de administración.', adminTitle:'Panel de administración',
+    invite:'Enlace de invitación', inviteDesc:'Comparte este enlace por WhatsApp. Solo quien lo tenga podrá entrar.',
+    copy:'Copiar', copied:'¡Copiado!', whatsapp:'Enviar por WhatsApp', newCode:'Cambiar el enlace',
+    newCodeQ:'Si cambias el enlace, el viejo dejará de servir para gente nueva (quien ya está sigue entrando). ¿Continuar?',
+    look:'Aspecto', title:'Título', message:'Mensaje de bienvenida', photo:'Foto', changePhoto:'Cambiar foto', save:'Guardar', saved:'Guardado ✓',
+    schedule:'Horario', capacity:'Grupos máximos por franja', baseHours:'Franjas habituales (cada día)', daysAhead:'Días que se pueden reservar por adelantado',
+    export:'Exportar a Excel', from:'Desde', to:'Hasta', exportBtn:'Descargar Excel', exportEmpty:'No hay visitas en este periodo.',
+    editDay:'Editar día', dayNote:'Nota del día (la ve todo el mundo)', dayNotePh:'Ej.: hoy está cansado, visitas cortas',
+    closeDay:'Cerrar todo el día', hoursOfDay:'Franjas de este día', hNormal:'Normal', hOpen:'Abierta', hClosed:'Cerrada',
+    deleteQ:'¿Borrar la visita de {nom}?', deleted:'Visita borrada.',
+    demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
+    err:'Ha habido un error. Vuelve a intentarlo.', offline:'Sin conexión.',
+    xlsDate:'Fecha', xlsDay:'Día', xlsSlot:'Franja', xlsName:'Nombre', xlsPhone:'Teléfono', xlsPeople:'Personas', xlsRel:'Relación', xlsComment:'Comentario',
+  }
+};
+let lang = localStorage.getItem('lang') || ((navigator.language||'ca').startsWith('es') ? 'es' : 'ca');
+const t = (k, v={}) => (T[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Dates ----------
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const today = () => ymd(new Date());
+const locale = () => lang === 'es' ? 'es-ES' : 'ca-ES';
+const dayLabel = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long', day:'numeric', month:'long' });
+const weekday = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long' });
+const slotLabel = h => `${pad(h)}:00–${pad(h+1)}:00`;
+
+const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:2, hores:[16,17,18,19], diesVista:14 };
+
+// ============================================================
+//  Capa de dades
+// ============================================================
+const DEMO = !self.FB_CONFIG || !self.FB_CONFIG.apiKey;
+
+function makeDemoDB() {
+  const KEY = 'visites-demo-db';
+  const load = () => JSON.parse(localStorage.getItem(KEY) || 'null') || {
+    config: { ...DEFAULT_CONFIG, titol:'Visites (demo)', missatge:'Gràcies per venir!' },
+    secret: { codi:'demo' }, membres:{}, contactes:{}, visites:{}, dies:{}, tokens:{}
+  };
+  let db = load();
+  const listeners = new Set();
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(db)); listeners.forEach(f => f()); };
+  let uid = localStorage.getItem('visites-demo-uid') || ('u' + Math.random().toString(36).slice(2, 10));
+  localStorage.setItem('visites-demo-uid', uid);
+  let admin = localStorage.getItem('visites-demo-admin') === '1';
+  const sub = f => { listeners.add(f); f(); return () => listeners.delete(f); };
+  return {
+    demo: true,
+    async init() { return { uid, isAdmin: admin, email: admin ? 'admin@demo' : null }; },
+    async getMembre() { return db.membres[uid] || null; },
+    async getContacte() { return db.contactes[uid] || null; },
+    async join(codi, nom, telefon) {
+      if (codi !== db.secret.codi) throw { code:'bad-code' };
+      db.membres[uid] = { codi, creat: Date.now() }; db.contactes[uid] = { nom, telefon }; save();
+    },
+    async saveContacte(nom, telefon) { db.contactes[uid] = { nom, telefon }; save(); },
+    onConfig(cb) { return sub(() => cb({ ...DEFAULT_CONFIG, ...db.config })); },
+    onDies(from, to, cb) { return sub(() => { const o = {}; for (const [k,v] of Object.entries(db.dies)) if (k >= from && k <= to) o[k] = v; cb(o); }); },
+    onVisites(from, to, cb) { return sub(() => cb(Object.entries(db.visites).filter(([,v]) => v.data >= from && v.data <= to).map(([id,v]) => ({ id, ...v })))); },
+    async listVisites(from, to) { return Object.entries(db.visites).filter(([,v]) => v.data >= from && v.data <= to).map(([id,v]) => ({ id, ...v })); },
+    async reservar(v) {
+      const cap = db.config.capacitat;
+      for (let n = 0; n < cap; n++) {
+        const id = `${v.data}_${v.hora}_${n}`;
+        if (!db.visites[id]) { db.visites[id] = { ...v, n, uid, creat: Date.now() }; save(); return id; }
+      }
+      throw { code:'full' };
+    },
+    async cancelar(id) { delete db.visites[id]; save(); },
+    async adminLogin() { admin = true; localStorage.setItem('visites-demo-admin', '1'); return { uid, isAdmin: true, email:'admin@demo' }; },
+    async saveConfig(p) { db.config = { ...db.config, ...p }; save(); },
+    async saveDia(d, p) { db.dies[d] = { ...(db.dies[d]||{}), ...p }; save(); },
+    async getSecret() { return db.secret.codi; },
+    async setSecret(codi) { db.secret.codi = codi; save(); },
+    async getContactes(uids) { const o = {}; uids.forEach(u => o[u] = db.contactes[u] || {}); return o; },
+    async saveToken() {},
+    messagingSupported: async () => false,
+  };
+}
+
+async function makeFirebaseDB() {
+  const V = '10.12.2', B = `https://www.gstatic.com/firebasejs/${V}`;
+  const [{ initializeApp }, A, F] = await Promise.all([
+    import(`${B}/firebase-app.js`), import(`${B}/firebase-auth.js`), import(`${B}/firebase-firestore.js`)
+  ]);
+  const app = initializeApp(self.FB_CONFIG);
+  const auth = A.getAuth(app);
+  const fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+  const D = (...p) => F.doc(fs, ...p);
+  let user = null, isAdmin = false;
+
+  const checkAdmin = async () => {
+    isAdmin = false;
+    if (user && user.email && user.emailVerified) {
+      try { isAdmin = (await F.getDoc(D('admins', user.email.toLowerCase()))).exists(); } catch { isAdmin = false; }
+    }
+    return isAdmin;
+  };
+  const who = () => ({ uid: user.uid, isAdmin, email: user.email });
+
+  return {
+    demo: false, app,
+    async init() {
+      await new Promise(res => { const off = A.onAuthStateChanged(auth, u => { off(); user = u; res(); }); });
+      if (!user) user = (await A.signInAnonymously(auth)).user;
+      await checkAdmin();
+      return who();
+    },
+    async getMembre() { const s = await F.getDoc(D('membres', user.uid)); return s.exists() ? s.data() : null; },
+    async getContacte() { try { const s = await F.getDoc(D('contactes', user.uid)); return s.exists() ? s.data() : null; } catch { return null; } },
+    async join(codi, nom, telefon) {
+      const b = F.writeBatch(fs);
+      b.set(D('membres', user.uid), { codi, creat: F.serverTimestamp() });
+      b.set(D('contactes', user.uid), { nom, telefon, actualitzat: F.serverTimestamp() });
+      try { await b.commit(); } catch (e) { if (e.code === 'permission-denied') throw { code:'bad-code' }; throw e; }
+    },
+    async saveContacte(nom, telefon) { await F.setDoc(D('contactes', user.uid), { nom, telefon, actualitzat: F.serverTimestamp() }); },
+    onConfig(cb) { return F.onSnapshot(D('config', 'general'), s => cb({ ...DEFAULT_CONFIG, ...(s.data()||{}) }), e => console.warn(e)); },
+    onDies(from, to, cb) {
+      const q = F.query(F.collection(fs, 'dies'), F.where(F.documentId(), '>=', from), F.where(F.documentId(), '<=', to));
+      return F.onSnapshot(q, s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e));
+    },
+    onVisites(from, to, cb) {
+      const q = F.query(F.collection(fs, 'visites'), F.where('data', '>=', from), F.where('data', '<=', to));
+      return F.onSnapshot(q, s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => console.warn(e));
+    },
+    async listVisites(from, to) {
+      const q = F.query(F.collection(fs, 'visites'), F.where('data', '>=', from), F.where('data', '<=', to));
+      return (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+    },
+    async reservar(v, cap) {
+      for (let n = 0; n < cap; n++) {
+        const ref = D('visites', `${v.data}_${v.hora}_${n}`);
+        try {
+          const ok = await F.runTransaction(fs, async tx => {
+            const s = await tx.get(ref);
+            if (s.exists()) return false;
+            tx.set(ref, { ...v, n, uid: user.uid, creat: F.serverTimestamp() });
+            return true;
+          });
+          if (ok) return ref.id;
+        } catch (e) { if (e.code !== 'permission-denied' && e.code !== 'aborted') throw e; }
+      }
+      throw { code:'full' };
+    },
+    async cancelar(id) { await F.deleteDoc(D('visites', id)); },
+    async adminLogin() {
+      const prov = new A.GoogleAuthProvider();
+      prov.setCustomParameters({ prompt:'select_account' });
+      try {
+        if (user && user.isAnonymous) user = (await A.linkWithPopup(user, prov)).user;
+        else user = (await A.signInWithPopup(auth, prov)).user;
+      } catch (e) {
+        if (e.code === 'auth/credential-already-in-use' || e.code === 'auth/email-already-in-use') {
+          const cred = A.GoogleAuthProvider.credentialFromError(e);
+          user = (await A.signInWithCredential(auth, cred)).user;
+        } else throw e;
+      }
+      await checkAdmin();
+      return who();
+    },
+    async saveConfig(p) { await F.setDoc(D('config', 'general'), p, { merge: true }); },
+    async saveDia(d, p) { await F.setDoc(D('dies', d), p, { merge: true }); },
+    async getSecret() { const s = await F.getDoc(D('config', 'secret')); return s.exists() ? s.data().codi : ''; },
+    async setSecret(codi) { await F.setDoc(D('config', 'secret'), { codi }); },
+    async getContactes(uids) {
+      const o = {};
+      await Promise.all(uids.map(async u => { try { const s = await F.getDoc(D('contactes', u)); o[u] = s.exists() ? s.data() : {}; } catch { o[u] = {}; } }));
+      return o;
+    },
+    async saveToken(token) {
+      await F.setDoc(D('tokens', user.uid), { token, idioma: lang, admin: isAdmin, actualitzat: F.serverTimestamp() });
+    },
+    async messagingSupported() {
+      try { const M = await import(`${B}/firebase-messaging.js`); return await M.isSupported(); } catch { return false; }
+    },
+    async enableMessaging(swReg) {
+      const M = await import(`${B}/firebase-messaging.js`);
+      const messaging = M.getMessaging(app);
+      const token = await M.getToken(messaging, { vapidKey: self.FB_VAPID, serviceWorkerRegistration: swReg });
+      if (token) await this.saveToken(token);
+      M.onMessage(messaging, p => toast((p.notification && (p.notification.title + ' — ' + p.notification.body)) || ''));
+      return token;
+    },
+  };
+}
+
+// ============================================================
+//  Estat i arrencada
+// ============================================================
+const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null };
+const $app = document.getElementById('app');
+const $dlg = document.getElementById('dlg');
+
+function toast(msg, ms = 2800) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+  document.body.appendChild(d); setTimeout(() => d.remove(), ms);
+}
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+async function boot() {
+  const url = new URL(location.href);
+  const c = url.searchParams.get('c');
+  if (c) { localStorage.setItem('visites-codi', c.trim()); url.searchParams.delete('c'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  if ('serviceWorker' in navigator) {
+    try { S.swReg = await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('SW', e); }
+  }
+  try {
+    S.db = DEMO ? makeDemoDB() : await makeFirebaseDB();
+    S.me = await S.db.init();
+    S.membre = await S.db.getMembre().catch(() => null);
+  } catch (e) { console.error(e); $app.innerHTML = `<div class="spin">${esc(t('err'))}</div>`; return; }
+  if (S.membre || S.me.isAdmin) startData();
+  else S.view = localStorage.getItem('visites-codi') ? 'join' : 'noinvite';
+  render();
+}
+
+function range() {
+  const from = today();
+  const to = ymd(addDays(new Date(), Math.max(1, S.config.diesVista || 14) - 1));
+  return { from, to };
+}
+
+function startData() {
+  S.view = 'main';
+  S.unsubs.forEach(f => f && f()); S.unsubs = [];
+  S.db.getContacte().then(c => { S.contacte = c; render(); });
+  S.unsubs.push(S.db.onConfig(cfg => {
+    const oldDays = S.config.diesVista; S.config = cfg;
+    document.title = cfg.titol || 'Visites';
+    if (oldDays !== cfg.diesVista) subscribeRange();
+    render();
+  }));
+  subscribeRange();
+}
+let rangeUnsubs = [];
+function subscribeRange() {
+  rangeUnsubs.forEach(f => f && f());
+  const { from, to } = range();
+  rangeUnsubs = [
+    S.db.onDies(from, to, d => { S.dies = d; render(); }),
+    S.db.onVisites(from, to, v => { S.visites = v; render(); }),
+  ];
+}
+
+// ============================================================
+//  Lògica de franges
+// ============================================================
+function hoursForDay(d) {
+  const dia = S.dies[d] || {};
+  const base = S.config.hores || [];
+  const set = new Set([...base, ...(dia.horesObertes || [])]);
+  (dia.horesTancades || []).forEach(h => set.delete(h));
+  let hours = [...set].sort((a, b) => a - b);
+  if (d === today()) { const now = new Date().getHours(); hours = hours.filter(h => h + 1 > now); }
+  return hours;
+}
+const visitsAt = (d, h) => S.visites.filter(v => v.data === d && v.hora === h).sort((a, b) => a.n - b.n);
+const relLabel = r => r ? t('rel_' + r) : '';
+
+// ============================================================
+//  Renderitzat
+// ============================================================
+function render() {
+  if ($dlg.open && document.activeElement && $dlg.contains(document.activeElement)) { /* no tocar el diàleg obert */ }
+  const v = S.view;
+  let html = `<div class="topbar"><button class="chipbtn" data-act="lang">${esc(t('lang'))}</button></div>`;
+  if (S.db && S.db.demo) html += `<div class="demo">${esc(t('demo'))}</div>`;
+  if (v === 'loading') html += `<div class="spin">${esc(t('loading'))}</div>`;
+  else if (v === 'noinvite') html += viewNoInvite();
+  else if (v === 'join') html += viewJoin();
+  else if (v === 'main') html += S.adminMode ? viewAdmin() : viewMain();
+  else if (v === 'adminLogin') html += viewAdminLogin();
+  // No redibuixar formularis d'admin mentre s'hi escriu
+  const active = document.activeElement;
+  if (S.adminMode && active && active.closest && active.closest('form[data-form]') && $app.contains(active)) { pendingRender = true; return; }
+  $app.innerHTML = html;
+  if (v === 'main' && S.adminMode) afterAdminRender();
+}
+let pendingRender = false;
+document.addEventListener('focusout', () => { if (pendingRender) setTimeout(() => { if (pendingRender) { pendingRender = false; render(); } }, 300); });
+
+function hero() {
+  const c = S.config;
+  const img = c.foto ? `<img src="${esc(c.foto)}" alt="">` : `<div class="ph">♥</div>`;
+  return `<div class="hero">${img}<div><h1>${esc(c.titol || 'Visites')}</h1>${c.missatge ? `<p class="msg">${esc(c.missatge)}</p>` : ''}</div></div>`;
+}
+
+function footerAdmin() {
+  return `<div class="footer"><button class="linkbtn" data-act="admin">${esc(S.adminMode ? t('exitAdmin') : t('admin'))}</button></div>`;
+}
+
+function viewNoInvite() {
+  return `<div class="card center" style="margin-top:40px"><div style="font-size:2.4rem;color:var(--accent)">♥</div><p>${esc(t('noInvite'))}</p></div>${footerAdmin()}`;
+}
+
+function viewJoin(err = '') {
+  return `<div class="card" style="margin-top:20px">
+    <h1>${esc(t('welcome'))}</h1><p class="muted">${esc(t('joinIntro'))}</p>
+    <form data-form="join" novalidate>
+      <label for="jn">${esc(t('name'))}</label><input id="jn" name="nom" type="text" autocomplete="name" placeholder="${esc(t('namePh'))}" maxlength="60">
+      <label for="jp">${esc(t('phone'))}</label><input id="jp" name="tel" type="tel" autocomplete="tel" placeholder="${esc(t('phonePh'))}" maxlength="30">
+      <div class="err" id="joinErr">${esc(err)}</div>
+      <button class="btn block" style="margin-top:14px" type="submit">${esc(t('enter'))}</button>
+    </form></div>${footerAdmin()}`;
+}
+
+function viewMain() {
+  const { from, to } = range();
+  let html = hero();
+  html += installBlock();
+  html += myVisitsBlock();
+  html += `<h2>${esc(t('calendar'))}</h2>`;
+  for (let d = parseYmd(from); ymd(d) <= to; d = addDays(d, 1)) html += dayCard(ymd(d), false);
+  html += footerAdmin();
+  return html;
+}
+
+function installBlock() {
+  if (isStandalone) return '';
+  return `<div class="card"><h3>📲 ${esc(t('install'))}</h3><p class="muted">${esc(isIOS ? t('iosInstall') : t('installAndroid'))}</p></div>`;
+}
+
+function myVisitsBlock() {
+  const mine = S.visites.filter(v => v.uid === S.me.uid && v.data >= today()).sort((a, b) => (a.data + pad(a.hora)).localeCompare(b.data + pad(b.hora)));
+  let html = `<h2>${esc(t('myVisits'))}</h2><div class="card">`;
+  if (!mine.length) html += `<p class="muted">${esc(t('noMine'))}</p>`;
+  mine.forEach(v => {
+    html += `<div class="slot"><div style="flex:1"><b class="cap">${esc(dayLabel(v.data))}</b><br><span class="muted">${slotLabel(v.hora)} · ${esc(t('people1', { n: v.persones }))}</span></div>
+      <button class="btn small ghost" data-act="cancel" data-id="${esc(v.id)}">${esc(t('cancelVisit'))}</button></div>`;
+  });
+  html += notifBlock();
+  if (mine.length) html += `<p class="muted" style="margin-top:10px">${esc(t('lostId'))}</p>`;
+  html += `</div>`;
+  return html;
+}
+
+function notifBlock() {
+  if (S.db.demo) return '';
+  const perm = ('Notification' in self) ? Notification.permission : 'unsupported';
+  let inner;
+  if (perm === 'granted' && localStorage.getItem('visites-notif') === '1') inner = `<span class="free">${esc(t('notifActive'))}</span>`;
+  else if (perm === 'denied') inner = `<span class="muted">${esc(t('notifDenied'))}</span>`;
+  else inner = `<button class="btn small green" data-act="notif">🔔 ${esc(t('notifOn'))}</button>`;
+  return `<div class="info" style="margin-top:12px"><b>${esc(t('notifTitle'))}</b><p>${esc(t('notifDesc'))}</p>${inner}</div>`;
+}
+
+function dayCard(d, admin) {
+  const dia = S.dies[d] || {};
+  let html = `<div class="card day"><div class="row" style="align-items:center"><h3>${esc(dayLabel(d))}</h3>`;
+  if (admin) html += `<div style="flex:0"><button class="btn small ghost" data-act="editDay" data-d="${d}">${esc(t('editDay'))}</button></div>`;
+  html += `</div>`;
+  if (dia.nota) html += `<div class="nota">📝 ${esc(dia.nota)}</div>`;
+  if (dia.bloquejat) return html + `<p class="muted">${esc(t('dayClosed'))}</p></div>`;
+  const hours = hoursForDay(d);
+  if (!hours.length) return html + `<p class="muted">${esc(t('dayClosed'))}</p></div>`;
+  const cap = S.config.capacitat || 1;
+  hours.forEach(h => {
+    const vs = visitsAt(d, h);
+    const mineHere = vs.some(v => v.uid === S.me.uid);
+    const freeN = Math.max(0, cap - vs.length);
+    const tags = vs.map(v => {
+      const mine = v.uid === S.me.uid;
+      const label = `${esc(v.nom)}${v.persones > 1 ? ' (' + v.persones + ')' : ''}`;
+      const del = admin ? `<button aria-label="×" data-act="adminDel" data-id="${esc(v.id)}" data-nom="${esc(v.nom)}">×</button>` : '';
+      return `<span class="tag${mine ? ' mine' : ''}">${label}${del}</span>`;
+    }).join('');
+    let action;
+    if (admin) action = `<span class="badge">${vs.length}/${cap}</span>`;
+    else if (mineHere) action = `<span class="badge">${esc(t('youreIn'))}</span>`;
+    else if (freeN <= 0) action = `<span class="badge">${esc(t('full'))}</span>`;
+    else action = `<button class="btn small" data-act="book" data-d="${d}" data-h="${h}">${esc(t('signUp'))}</button>`;
+    const freeTxt = (!admin && freeN > 0 && !mineHere) ? `<span class="free">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
+    html += `<div class="slot"><div class="h">${slotLabel(h)}</div><div class="who">${tags}${freeTxt}</div><div>${action}</div></div>`;
+  });
+  return html + `</div>`;
+}
+
+function viewAdminLogin(err = '') {
+  return `<div class="card center" style="margin-top:30px"><h1>${esc(t('admin'))}</h1><p>${esc(t('adminLogin'))}</p>
+    <button class="btn" data-act="google">${esc(t('googleBtn'))}</button><div class="err">${esc(err)}</div>
+    <p style="margin-top:20px"><button class="linkbtn" data-act="backFromLogin">${esc(t('cancel'))}</button></p></div>`;
+}
+
+function viewAdmin() {
+  const c = S.config;
+  const { from, to } = range();
+  const hoursChecks = Array.from({ length: 14 }, (_, i) => i + 8).map(h =>
+    `<label><input type="checkbox" name="h" value="${h}" ${c.hores.includes(h) ? 'checked' : ''}> ${pad(h)}–${pad(h+1)}</label>`).join('');
+  let html = `<h1>${esc(t('adminTitle'))}</h1>`;
+  html += `<div class="card"><h3>🔗 ${esc(t('invite'))}</h3><p class="muted">${esc(t('inviteDesc'))}</p>
+    <input type="text" id="inviteUrl" readonly value="${esc(inviteUrl || '…')}">
+    <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn small" data-act="copyInvite">${esc(t('copy'))}</button>
+    <button class="btn small green" data-act="waInvite">${esc(t('whatsapp'))}</button>
+    <button class="btn small ghost" data-act="newCode">${esc(t('newCode'))}</button></div></div>`;
+  html += `<div class="card"><h3>🎨 ${esc(t('look'))}</h3><form data-form="look">
+    <label for="lt">${esc(t('title'))}</label><input id="lt" name="titol" type="text" maxlength="60" value="${esc(c.titol)}">
+    <label for="lm">${esc(t('message'))}</label><textarea id="lm" name="missatge" maxlength="500">${esc(c.missatge)}</textarea>
+    <label>${esc(t('photo'))}</label><div class="row" style="align-items:center">
+      ${c.foto ? `<img src="${esc(c.foto)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none">` : ''}
+      <input type="file" accept="image/*" id="photoIn" style="flex:1"></div>
+    <button class="btn" style="margin-top:12px" type="submit">${esc(t('save'))}</button></form></div>`;
+  html += `<div class="card"><h3>🕓 ${esc(t('schedule'))}</h3><form data-form="sched">
+    <div class="row"><div><label for="sc">${esc(t('capacity'))}</label><input id="sc" name="cap" type="number" min="1" max="10" value="${c.capacitat}"></div>
+    <div><label for="sd">${esc(t('daysAhead'))}</label><input id="sd" name="dies" type="number" min="1" max="60" value="${c.diesVista}"></div></div>
+    <label>${esc(t('baseHours'))}</label><div class="hours">${hoursChecks}</div>
+    <button class="btn" style="margin-top:12px" type="submit">${esc(t('save'))}</button></form></div>`;
+  html += `<div class="card"><h3>📊 ${esc(t('export'))}</h3><form data-form="export"><div class="row">
+    <div><label for="ef">${esc(t('from'))}</label><input id="ef" name="from" type="date" value="${ymd(addDays(new Date(), -30))}"></div>
+    <div><label for="et">${esc(t('to'))}</label><input id="et" name="to" type="date" value="${to}"></div></div>
+    <button class="btn" style="margin-top:12px" type="submit">⬇ ${esc(t('exportBtn'))}</button></form></div>`;
+  html += `<h2>${esc(t('calendar'))}</h2>`;
+  for (let d = parseYmd(from); ymd(d) <= to; d = addDays(d, 1)) html += dayCard(ymd(d), true);
+  html += footerAdmin();
+  return html;
+}
+
+let inviteUrl = '';
+async function afterAdminRender() {
+  if (inviteUrl) return;
+  try {
+    let codi = await S.db.getSecret();
+    if (!codi) { codi = newCode(); await S.db.setSecret(codi); }
+    inviteUrl = location.origin + location.pathname + '?c=' + encodeURIComponent(codi);
+    const el = document.getElementById('inviteUrl'); if (el) el.value = inviteUrl;
+  } catch (e) { console.warn(e); }
+}
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+
+// ============================================================
+//  Diàlegs
+// ============================================================
+function openDlg(html) { $dlg.innerHTML = html; if (!$dlg.open) $dlg.showModal(); }
+function closeDlg() { $dlg.close(); $dlg.innerHTML = ''; }
+$dlg.addEventListener('click', e => { if (e.target === $dlg) closeDlg(); });
+
+function confirmDlg(msg, yes, danger = true) {
+  return new Promise(res => {
+    openDlg(`<p>${esc(msg)}</p><div class="dlg-actions"><button class="btn ghost" data-r="0">${esc(t('cancel'))}</button><button class="btn ${danger ? 'danger' : ''}" data-r="1">${esc(yes)}</button></div>`);
+    $dlg.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { closeDlg(); res(b.dataset.r === '1'); });
+  });
+}
+
+function bookDlg(d, h) {
+  const opts = n => Array.from({ length: n }, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('');
+  openDlg(`<h3 class="cap">${esc(dayLabel(d))}</h3><p class="muted">${slotLabel(h)}</p>
+    <form data-dlg="book" novalidate>
+      <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(6)}</select></div>
+      <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
+        ${['familia','amic','feina','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
+      <label for="bc">${esc(t('comment'))}</label><textarea id="bc" name="comentari" maxlength="300" placeholder="${esc(t('commentPh'))}"></textarea>
+      <div class="err" id="bookErr"></div>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('confirm'))}</button></div>
+    </form>`);
+  const f = $dlg.querySelector('form');
+  $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+    const nom = (S.contacte && S.contacte.nom) || '—';
+    try {
+      await S.db.reservar({ data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() }, S.config.capacitat || 1);
+      closeDlg(); toast(t('booked'));
+    } catch (er) {
+      console.warn(er);
+      document.getElementById('bookErr').textContent = er.code === 'full' ? t('slotTaken') : t('err');
+      btn.disabled = false;
+    }
+  };
+}
+
+function editDayDlg(d) {
+  const dia = S.dies[d] || {};
+  const base = S.config.hores || [];
+  const rows = Array.from({ length: 14 }, (_, i) => i + 8).map(h => {
+    const st = (dia.horesTancades || []).includes(h) ? 'closed' : (dia.horesObertes || []).includes(h) ? 'open' : 'normal';
+    const normalTxt = t('hNormal') + (base.includes(h) ? ' ✓' : ' ✗');
+    return `<label>${pad(h)}h <select name="h${h}"><option value="normal" ${st==='normal'?'selected':''}>${esc(normalTxt)}</option>
+      <option value="open" ${st==='open'?'selected':''}>${esc(t('hOpen'))}</option><option value="closed" ${st==='closed'?'selected':''}>${esc(t('hClosed'))}</option></select></label>`;
+  }).join('');
+  openDlg(`<h3 class="cap">${esc(dayLabel(d))}</h3><form data-dlg="day">
+    <label for="dn">${esc(t('dayNote'))}</label><textarea id="dn" name="nota" maxlength="300" placeholder="${esc(t('dayNotePh'))}">${esc(dia.nota || '')}</textarea>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="bloquejat" ${dia.bloquejat ? 'checked' : ''}> ${esc(t('closeDay'))}</label>
+    <label>${esc(t('hoursOfDay'))}</label><div class="hours">${rows}</div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('save'))}</button></div></form>`);
+  const f = $dlg.querySelector('form');
+  $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const obertes = [], tancades = [];
+    for (let h = 8; h < 22; h++) { const v = f['h' + h].value; if (v === 'open') obertes.push(h); if (v === 'closed') tancades.push(h); }
+    try { await S.db.saveDia(d, { nota: f.nota.value.trim(), bloquejat: f.bloquejat.checked, horesObertes: obertes, horesTancades: tancades }); closeDlg(); toast(t('saved')); }
+    catch (er) { console.warn(er); toast(t('err')); }
+  };
+}
+
+// ============================================================
+//  Accions
+// ============================================================
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  try {
+    if (act === 'lang') { lang = lang === 'ca' ? 'es' : 'ca'; localStorage.setItem('lang', lang); document.documentElement.lang = lang; render(); }
+    else if (act === 'book') bookDlg(el.dataset.d, +el.dataset.h);
+    else if (act === 'cancel') { if (await confirmDlg(t('cancelQ'), t('yesCancel'))) { await S.db.cancelar(el.dataset.id); toast(t('cancelled')); } }
+    else if (act === 'notif') await enableNotifications();
+    else if (act === 'admin') {
+      if (S.adminMode) { S.adminMode = false; render(); }
+      else if (S.me.isAdmin) { S.adminMode = true; if (S.view !== 'main') startData(); render(); }
+      else { S.prevView = S.view; S.view = 'adminLogin'; render(); }
+    }
+    else if (act === 'backFromLogin') { S.view = S.prevView || 'main'; render(); }
+    else if (act === 'google') {
+      try {
+        S.me = await S.db.adminLogin();
+        if (!S.me.isAdmin) { $app.innerHTML = viewAdminLogin(t('notAdmin')); return; }
+        S.adminMode = true; startData(); render();
+      } catch (er) { console.warn(er); $app.innerHTML = viewAdminLogin(t('err') + ' (' + (er.code || '') + ')'); }
+    }
+    else if (act === 'adminDel') { if (await confirmDlg(t('deleteQ', { nom: el.dataset.nom }), t('yesCancel'))) { await S.db.cancelar(el.dataset.id); toast(t('deleted')); } }
+    else if (act === 'editDay') editDayDlg(el.dataset.d);
+    else if (act === 'copyInvite') { await navigator.clipboard.writeText(inviteUrl); toast(t('copied')); }
+    else if (act === 'waInvite') { const msg = (S.config.titol || '') + '\n' + inviteUrl; window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
+    else if (act === 'newCode') { if (await confirmDlg(t('newCodeQ'), t('newCode'), false)) { const c = newCode(); await S.db.setSecret(c); inviteUrl = ''; await afterAdminRender(); } }
+  } catch (er) { console.warn(er); toast(t('err')); }
+});
+
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const kind = f.dataset.form;
+  const btn = f.querySelector('[type=submit]');
+  try {
+    if (kind === 'join') {
+      const nom = f.nom.value.trim(), tel = f.tel.value.trim();
+      const errEl = document.getElementById('joinErr');
+      if (!nom) { errEl.textContent = t('errName'); f.nom.focus(); return; }
+      if (tel.replace(/\D/g, '').length < 9) { errEl.textContent = t('errPhone'); f.tel.focus(); return; }
+      btn.disabled = true;
+      try { await S.db.join(localStorage.getItem('visites-codi') || '', nom, tel); }
+      catch (er) { console.warn(er); errEl.textContent = er.code === 'bad-code' ? t('errCode') : t('err'); btn.disabled = false; return; }
+      S.membre = { ok: true }; S.contacte = { nom, telefon: tel }; startData(); render();
+    }
+    else if (kind === 'look') {
+      btn.disabled = true;
+      const p = { titol: f.titol.value.trim() || 'Visites', missatge: f.missatge.value.trim() };
+      const file = document.getElementById('photoIn').files[0];
+      if (file) p.foto = await resizeImage(file, 640, 0.82);
+      document.activeElement && document.activeElement.blur();
+      await S.db.saveConfig(p); toast(t('saved'));
+    }
+    else if (kind === 'sched') {
+      btn.disabled = true;
+      const hores = [...f.querySelectorAll('input[name=h]:checked')].map(i => +i.value);
+      const cap = Math.min(10, Math.max(1, parseInt(f.cap.value) || 1));
+      const dies = Math.min(60, Math.max(1, parseInt(f.dies.value) || 14));
+      document.activeElement && document.activeElement.blur();
+      await S.db.saveConfig({ hores, capacitat: cap, diesVista: dies }); toast(t('saved'));
+    }
+    else if (kind === 'export') await exportExcel(f.from.value, f.to.value);
+  } catch (er) { console.warn(er); toast(t('err')); }
+  finally { if (btn && document.contains(btn)) btn.disabled = false; }
+});
+
+function resizeImage(file, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---------- Avisos ----------
+async function enableNotifications() {
+  if (isIOS && !isStandalone) { openDlg(`<p>${esc(t('iosInstall'))}</p><div class="dlg-actions"><button class="btn" data-close>OK</button></div>`); $dlg.querySelector('[data-close]').onclick = closeDlg; return; }
+  if (!('Notification' in self) || !(await S.db.messagingSupported())) { toast(t('notifUnsupported')); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { render(); return; }
+  const reg = S.swReg || await navigator.serviceWorker.ready;
+  const tok = await S.db.enableMessaging(reg);
+  if (tok) { localStorage.setItem('visites-notif', '1'); toast(t('notifActive')); }
+  render();
+}
+
+// ---------- Excel ----------
+async function exportExcel(from, to) {
+  if (!from || !to || from > to) { toast(t('err')); return; }
+  if (!self.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const vs = (await S.db.listVisites(from, to)).sort((a, b) => (a.data + pad(a.hora) + a.n).localeCompare(b.data + pad(b.hora) + b.n));
+  if (!vs.length) { toast(t('exportEmpty')); return; }
+  const contacts = await S.db.getContactes([...new Set(vs.map(v => v.uid))]);
+  const rows = vs.map(v => ({
+    [t('xlsDate')]: parseYmd(v.data).toLocaleDateString(locale()), [t('xlsDay')]: weekday(v.data), [t('xlsSlot')]: slotLabel(v.hora),
+    [t('xlsName')]: v.nom, [t('xlsPhone')]: (contacts[v.uid] || {}).telefon || '', [t('xlsPeople')]: v.persones,
+    [t('xlsRel')]: relLabel(v.relacio), [t('xlsComment')]: v.comentari || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 24 }, { wch: 15 }, { wch: 9 }, { wch: 10 }, { wch: 40 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Visites');
+  const name = `visites_${from}_${to}.xlsx`;
+  const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const file = new File([data], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  S.lastExport = { name, rows: rows.length };
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'main') { subscribeRange(); render(); } });
+
+document.documentElement.lang = lang;
+window.__S = S;
+boot();
+</script>
+</body>
+</html>

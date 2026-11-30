@@ -1,0 +1,134 @@
+"""Envia els avisos de l'app de visites. L'executa GitHub Actions cada 30 minuts.
+
+- Visitant: avís el dia abans a partir de les 20 h i avís 2 hores abans.
+- Administradors: resum de les visites de l'endemà, un cop al dia a partir de les 20 h.
+
+És "de recuperació": si GitHub s'endarrereix o se salta una execució, la següent
+envia el que faltava. Cada avís es marca (avis1 / avis2) perquè no es repeteixi.
+Credencial: variable d'entorn FIREBASE_SA amb el JSON del compte de servei.
+"""
+import json
+import os
+from datetime import datetime, timedelta, time
+from zoneinfo import ZoneInfo
+
+import firebase_admin
+from firebase_admin import credentials, firestore, messaging
+
+TZ = ZoneInfo("Europe/Madrid")
+APP_URL = os.environ.get("APP_URL", "")
+
+TXT = {
+    "ca": {
+        "dia": "Recorda: demà {dia} tens visita de {h1} a {h2}.",
+        "2h": "Avui tens visita de {h1} a {h2}. Fins ara!",
+        "resum_t": "Visites de demà",
+        "resum_buit": "Demà no hi ha cap visita apuntada.",
+    },
+    "es": {
+        "dia": "Recuerda: mañana {dia} tienes visita de {h1} a {h2}.",
+        "2h": "Hoy tienes visita de {h1} a {h2}. ¡Hasta ahora!",
+        "resum_t": "Visitas de mañana",
+        "resum_buit": "Mañana no hay ninguna visita apuntada.",
+    },
+}
+DIES = {
+    "ca": ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"],
+    "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+}
+
+
+def hh(h):
+    return f"{h:02d}:00"
+
+
+def main():
+    firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ["FIREBASE_SA"])))
+    db = firestore.client()
+    now = datetime.now(TZ)
+    avui = now.date()
+    dema = avui + timedelta(days=1)
+    s_avui, s_dema = avui.isoformat(), dema.isoformat()
+
+    cfg = (db.document("config/general").get().to_dict() or {})
+    titol = cfg.get("titol") or "Visites"
+    tokens = {d.id: d.to_dict() for d in db.collection("tokens").stream()}
+
+    def lang(uid):
+        L = (tokens.get(uid) or {}).get("idioma")
+        return L if L in TXT else "ca"
+
+    def send(uid, body, title=titol):
+        tk = tokens.get(uid)
+        if not tk or not tk.get("token"):
+            return 0
+        msg = messaging.Message(
+            token=tk["token"],
+            notification=messaging.Notification(title=title, body=body),
+            webpush=messaging.WebpushConfig(
+                fcm_options=messaging.WebpushFCMOptions(link=APP_URL) if APP_URL else None,
+            ),
+        )
+        try:
+            messaging.send(msg)
+            return 1
+        except (messaging.UnregisteredError, messaging.SenderIdMismatchError):
+            db.document(f"tokens/{uid}").delete()
+            tokens.pop(uid, None)
+            print(f"token caducat esborrat: {uid}")
+        except Exception as e:  # un error amb un mòbil no ha d'aturar la resta
+            print(f"error enviant a {uid}: {e}")
+        return 0
+
+    visites = list(db.collection("visites").where("data", "in", [s_avui, s_dema]).stream())
+    enviats = 0
+    for doc in visites:
+        v = doc.to_dict()
+        y, m, d = map(int, v["data"].split("-"))
+        inici = datetime(y, m, d, v["hora"], tzinfo=TZ)
+        if now >= inici:
+            continue
+        uid = v.get("uid")
+        L = lang(uid)
+        h1, h2 = hh(v["hora"]), hh(v["hora"] + 1)
+        creat = v.get("creat")
+        recent = creat is not None and (now - creat.astimezone(TZ)) < timedelta(minutes=45)
+        upd = {}
+        # Avís del dia abans (a partir de les 20 h del dia anterior)
+        if not v.get("avis1"):
+            t1 = datetime.combine(inici.date() - timedelta(days=1), time(20, 0), TZ)
+            if now >= t1:
+                if inici - now > timedelta(hours=3) and not recent:
+                    enviats += send(uid, TXT[L]["dia"].format(dia=DIES[L][inici.weekday()], h1=h1, h2=h2))
+                upd["avis1"] = True
+        # Avís 2 hores abans
+        if not v.get("avis2") and now >= inici - timedelta(hours=2):
+            if not recent:
+                enviats += send(uid, TXT[L]["2h"].format(h1=h1, h2=h2))
+            upd["avis2"] = True
+        if upd:
+            doc.reference.update(upd)
+
+    # Resum diari per als administradors
+    estat_ref = db.document("config/estat")
+    estat = estat_ref.get().to_dict() or {}
+    if now.hour >= 20 and estat.get("resum") != s_avui:
+        de_dema = sorted((x.to_dict() for x in visites if x.to_dict()["data"] == s_dema),
+                         key=lambda x: (x["hora"], x.get("n", 0)))
+        for uid, tk in list(tokens.items()):
+            if not tk.get("admin"):
+                continue
+            L = lang(uid)
+            if de_dema:
+                body = "\n".join(f"{hh(x['hora'])} {x.get('nom', '')}"
+                                 + (f" ({x['persones']})" if x.get("persones", 1) > 1 else "") for x in de_dema)
+            else:
+                body = TXT[L]["resum_buit"]
+            enviats += send(uid, body, title=f"{TXT[L]['resum_t']} · {DIES[L][dema.weekday()]}")
+        estat_ref.set({"resum": s_avui}, merge=True)
+
+    print(f"{now:%Y-%m-%d %H:%M} · visites revisades: {len(visites)} · avisos enviats: {enviats}")
+
+
+if __name__ == "__main__":
+    main()
