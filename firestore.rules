@@ -17,6 +17,11 @@ service cloud.firestore {
     function isMembre() { return signedIn() && exists(/databases/$(db)/documents/membres/$(request.auth.uid)); }
     function canRead() { return isMembre() || isAdmin(); }
     function cfg() { return get(/databases/$(db)/documents/config/general).data; }
+    // Dissabte o diumenge (dayOfWeek: 1 = dilluns ... 7 = diumenge)
+    function capDeSetmana(ds) {
+      let p = ds.split('-');
+      return timestamp.date(int(p[0]), int(p[1]), int(p[2])).dayOfWeek() >= 6;
+    }
     function diaData(d) {
       return exists(/databases/$(db)/documents/dies/$(d)) ? get(/databases/$(db)/documents/dies/$(d)).data : {};
     }
@@ -82,7 +87,7 @@ service cloud.firestore {
         && d.persones is int && d.persones >= 1 && d.persones <= 10
         && (!('comentari' in d) || (d.comentari is string && d.comentari.size() <= 300))
         && (!('relacio' in d) || d.relacio in ['familia', 'amic', 'feina', 'altres'])
-        && (d.hora in c.hores || d.hora in dia.get('horesObertes', []))
+        && (d.hora in (capDeSetmana(d.data) ? c.get('horesCap', c.hores) : c.hores) || d.hora in dia.get('horesObertes', []))
         && !(dia.get('bloquejat', false))
         && !(d.hora in dia.get('horesTancades', []));
     }
@@ -119,6 +124,16 @@ service cloud.firestore {
         && (!('pantalla' in request.resource.data) || (request.resource.data.pantalla is string && request.resource.data.pantalla.size() <= 80));
       allow read, delete: if isAdmin();
       allow update: if false;
+    }
+
+    // Validació suau: "Vist" per visita i "Jo hi seré" per franja. Ho veu tothom amb invitació, només ho escriuen els admins.
+    match /marques/{vid} {
+      allow read: if canRead();
+      allow write: if isAdmin();
+    }
+    match /presencia/{sid} {
+      allow read: if canRead();
+      allow write: if isAdmin();
     }
 
     match /tokens/{uid} {

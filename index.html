@@ -176,6 +176,14 @@ dialog .row{align-items:flex-end}
 .dlg-actions .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--wool);color:#fff;padding:12px 18px;border-radius:99px;font-size:.95rem;font-weight:700;z-index:50;max-width:92vw;box-shadow:0 8px 24px -6px rgba(0,0,0,.3)}
 .spin{padding:80px 0;text-align:center;color:var(--muted)}
+.pres,.seen{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:700;border-radius:99px;padding:4px 10px}
+.pres{background:var(--teal-soft);color:var(--teal-ink)}
+.seen{background:var(--ground);color:var(--muted)}
+.pres .ic,.seen .ic{width:15px;height:15px}
+.slot-act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pres-btn{min-height:36px;font-size:.82rem;padding:6px 12px}
+.tag .seen-btn{opacity:.55}
+.tag .seen-btn.on{opacity:1;color:var(--teal-ink)}
 .song-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:none;padding:10px 0;border-top:1px solid var(--line);min-height:56px}
 .song-row:first-child{border-top:none;padding-top:0}
 .song-ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--plum-soft);color:var(--plum-ink);display:flex;align-items:center;justify-content:center}
@@ -278,7 +286,7 @@ const T = {
     copy:'Copiar', copied:'Copiat!', whatsapp:'Enviar per WhatsApp', newCode:'Canviar l\'enllaç',
     newCodeQ:'Si canvies l\'enllaç, el vell deixarà de servir per a gent nova (qui ja hi és continua entrant). Continuar?',
     look:'Aspecte', title:'Títol', message:'Missatge de benvinguda', photo:'Foto', changePhoto:'Canviar foto', save:'Desar', saved:'Desat ✓',
-    schedule:'Horari', capacity:'Grups màxims per franja', baseHours:'Franges habituals (cada dia)', daysAhead:'Dies que es poden reservar per endavant',
+    schedule:'Horari', capacity:'Grups màxims per franja', baseHours:'Franges de dilluns a divendres', daysAhead:'Dies que es poden reservar per endavant',
     export:'Exportar a Excel', from:'Des de', to:'Fins a', exportBtn:'Descarregar Excel', exportEmpty:'No hi ha visites en aquest període.',
     editDay:'Editar dia', dayNote:'Nota del dia (la veu tothom)', dayNotePh:'Ex.: avui està cansat, visites curtes',
     closeDay:'Tancar tot el dia', hoursOfDay:'Franges d\'aquest dia', hNormal:'Normal', hOpen:'Oberta', hClosed:'Tancada',
@@ -286,6 +294,8 @@ const T = {
     demo:'MODE DEMO: les dades només es guarden en aquest navegador. Codi d\'invitació de prova: demo',
     draftBanner:"ESBORRANY de proves: les dades són d'exemple i només es guarden en aquest mòbil. Prova-ho tot, també Administració.", draftReset:"Reiniciar l'exemple",
     recSong:"Una cançó que et recordi a ell (opcional)", recSongPh:"Enllaç de Spotify o títol i grup", songsTitle:"Cançons que li recorden", songsEmpty:"Quan t'apuntis, pots recomanar una cançó que et recordi a ell.", songBy:"Recomanada per {nom}", songSpotify:"Cançó de Spotify", xlsSong:"Cançó",
+    weekendHours:"Franges de dissabte i diumenge", seenBy:"{nom} ho ha vist", willBe:"{nom} hi serà", btnSeen:"Marcar com a vista", btnWillBe:"Jo hi seré", btnWontBe:"Ja no hi seré",
+    adminNotifTitle:"Avisos d'inscripcions", adminNotifDesc:"Rep un avís cada vegada que algú s'apunti (arriba en menys de 30 minuts).", adminFallback:"La família",
     musicBtn:"Música", musicHide:"Amagar", songLabel:"Cançó (enllaç de Spotify)", songHelp:"A Spotify, toca Compartir › Copiar enllaç i enganxa'l aquí. Deixa-ho buit per no posar música.", songErr:"Aquest enllaç de Spotify no és vàlid.",
     suggBtn:"Suggereix una millora", suggTitle:"Què milloraries?", suggText:"Explica què canviaries, afegiries o treuries", suggTextPh:"Ex.: voldria poder veure qui ha vingut el mes passat", suggName:"El teu nom (opcional)", suggSend:"Enviar suggeriment", suggThanks:"Gràcies! Ho hem rebut.", suggErr:"Escriu què milloraries.", suggWhere:"Pantalla: {p}",
     err:'Hi ha hagut un error. Torna-ho a provar.', offline:'Sense connexió.',
@@ -330,7 +340,7 @@ const T = {
     copy:'Copiar', copied:'¡Copiado!', whatsapp:'Enviar por WhatsApp', newCode:'Cambiar el enlace',
     newCodeQ:'Si cambias el enlace, el viejo dejará de servir para gente nueva (quien ya está sigue entrando). ¿Continuar?',
     look:'Aspecto', title:'Título', message:'Mensaje de bienvenida', photo:'Foto', changePhoto:'Cambiar foto', save:'Guardar', saved:'Guardado ✓',
-    schedule:'Horario', capacity:'Grupos máximos por franja', baseHours:'Franjas habituales (cada día)', daysAhead:'Días que se pueden reservar por adelantado',
+    schedule:'Horario', capacity:'Grupos máximos por franja', baseHours:'Franjas de lunes a viernes', daysAhead:'Días que se pueden reservar por adelantado',
     export:'Exportar a Excel', from:'Desde', to:'Hasta', exportBtn:'Descargar Excel', exportEmpty:'No hay visitas en este periodo.',
     editDay:'Editar día', dayNote:'Nota del día (la ve todo el mundo)', dayNotePh:'Ej.: hoy está cansado, visitas cortas',
     closeDay:'Cerrar todo el día', hoursOfDay:'Franjas de este día', hNormal:'Normal', hOpen:'Abierta', hClosed:'Cerrada',
@@ -338,6 +348,8 @@ const T = {
     demo:'MODO DEMO: los datos solo se guardan en este navegador. Código de invitación de prueba: demo',
     draftBanner:"BORRADOR de prueba: los datos son de ejemplo y solo se guardan en este móvil. Pruébalo todo, también Administración.", draftReset:"Reiniciar el ejemplo",
     recSong:"Una canción que te recuerde a él (opcional)", recSongPh:"Enlace de Spotify o título y grupo", songsTitle:"Canciones que le recuerdan", songsEmpty:"Cuando te apuntes, puedes recomendar una canción que te recuerde a él.", songBy:"Recomendada por {nom}", songSpotify:"Canción de Spotify", xlsSong:"Canción",
+    weekendHours:"Franjas de sábado y domingo", seenBy:"{nom} lo ha visto", willBe:"{nom} estará", btnSeen:"Marcar como vista", btnWillBe:"Estaré yo", btnWontBe:"Ya no estaré",
+    adminNotifTitle:"Avisos de inscripciones", adminNotifDesc:"Recibe un aviso cada vez que alguien se apunte (llega en menos de 30 minutos).", adminFallback:"La familia",
     musicBtn:"Música", musicHide:"Ocultar", songLabel:"Canción (enlace de Spotify)", songHelp:"En Spotify, toca Compartir › Copiar enlace y pégalo aquí. Déjalo vacío para no poner música.", songErr:"Este enlace de Spotify no es válido.",
     suggBtn:"Sugiere una mejora", suggTitle:"¿Qué mejorarías?", suggText:"Explica qué cambiarías, añadirías o quitarías", suggTextPh:"Ej.: me gustaría ver quién vino el mes pasado", suggName:"Tu nombre (opcional)", suggSend:"Enviar sugerencia", suggThanks:"¡Gracias! Lo hemos recibido.", suggErr:"Escribe qué mejorarías.", suggWhere:"Pantalla: {p}",
     err:'Ha habido un error. Vuelve a intentarlo.', offline:'Sin conexión.',
@@ -371,7 +383,7 @@ const dayLabel = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long',
 const weekday = s => parseYmd(s).toLocaleDateString(locale(), { weekday:'long' });
 const slotLabel = h => `${pad(h)}:00–${pad(h+1)}:00`;
 
-const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:4, hores:[16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv' };
+const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:4, hores:[16,17,18,19], horesCap:[11,12,16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv' };
 
 // Reproductor oficial de Spotify (Spotify té els drets; sense compte se'n sent un fragment)
 function spotifyEmbed(url) {
@@ -420,7 +432,7 @@ function makeDemoDB() {
   const sub = f => { listeners.add(f); f(); return () => listeners.delete(f); };
   return {
     demo: true,
-    async init() { return { uid, isAdmin: admin, email: admin ? 'admin@demo' : null }; },
+    async init() { return { uid, isAdmin: admin, email: admin ? 'admin@demo' : null, nom: admin ? 'Maki' : '' }; },
     async getMembre() { return db.membres[uid] || null; },
     async getContacte() { return db.contactes[uid] || null; },
     async join(codi, nom, telefon) {
@@ -441,7 +453,7 @@ function makeDemoDB() {
       throw { code:'full' };
     },
     async cancelar(id) { delete db.visites[id]; save(); },
-    async adminLogin() { admin = true; localStorage.setItem('visites-demo-admin', '1'); return { uid, isAdmin: true, email:'admin@demo' }; },
+    async adminLogin() { admin = true; localStorage.setItem('visites-demo-admin', '1'); return { uid, isAdmin: true, email:'admin@demo', nom: 'Maki' }; },
     async saveConfig(p) { db.config = { ...db.config, ...p }; save(); },
     async saveDia(d, p) { db.dies[d] = { ...(db.dies[d]||{}), ...p }; save(); },
     async getSecret() { return db.secret.codi; },
@@ -454,6 +466,10 @@ function makeDemoDB() {
     async listFeedback(from, to) { const o = {}; for (const [k, f] of Object.entries(db.feedback || {})) if (f.data >= from && f.data <= to) o[k] = f; return o; },
     onAlegries(from, cb) { return sub(() => cb(Object.values(db.alegries || {}).filter(a => a.data >= from).length)); },
     async listDies(from, to) { const o = {}; for (const [k, v] of Object.entries(db.dies)) if (k >= from && k <= to) o[k] = v; return o; },
+    onMarques(cb) { return sub(() => cb({ ...(db.marques || {}) })); },
+    onPresencia(cb) { return sub(() => cb({ ...(db.presencia || {}) })); },
+    async setMarca(vid, on, nom) { db.marques = db.marques || {}; if (on) db.marques[vid] = { vist: true, nom }; else delete db.marques[vid]; save(); },
+    async setPresencia(sid, on, nom) { db.presencia = db.presencia || {}; if (on) db.presencia[sid] = { nom }; else delete db.presencia[sid]; save(); },
     messagingSupported: async () => false,
   };
 }
@@ -467,16 +483,16 @@ async function makeFirebaseDB() {
   const auth = A.getAuth(app);
   const fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
   const D = (...p) => F.doc(fs, ...p);
-  let user = null, isAdmin = false;
+  let user = null, isAdmin = false, adminNom = '';
 
   const checkAdmin = async () => {
     isAdmin = false;
     if (user && user.email && user.emailVerified) {
-      try { isAdmin = (await F.getDoc(D('admins', user.email.toLowerCase()))).exists(); } catch { isAdmin = false; }
+      try { const a = await F.getDoc(D('admins', user.email.toLowerCase())); isAdmin = a.exists(); adminNom = isAdmin ? (a.data().nom || '') : ''; } catch { isAdmin = false; }
     }
     return isAdmin;
   };
-  const who = () => ({ uid: user.uid, isAdmin, email: user.email });
+  const who = () => ({ uid: user.uid, isAdmin, email: user.email, nom: adminNom });
 
   return {
     demo: false, app,
@@ -571,6 +587,10 @@ async function makeFirebaseDB() {
       const q = F.query(F.collection(fs, 'dies'), F.where(F.documentId(), '>=', from), F.where(F.documentId(), '<=', to));
       const o = {}; (await F.getDocs(q)).forEach(d => o[d.id] = d.data()); return o;
     },
+    onMarques(cb) { return F.onSnapshot(F.collection(fs, 'marques'), s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e)); },
+    onPresencia(cb) { return F.onSnapshot(F.collection(fs, 'presencia'), s => { const o = {}; s.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn(e)); },
+    async setMarca(vid, on, nom) { if (on) await F.setDoc(D('marques', vid), { vist: true, nom, creat: F.serverTimestamp() }); else await F.deleteDoc(D('marques', vid)); },
+    async setPresencia(sid, on, nom) { if (on) await F.setDoc(D('presencia', sid), { nom, creat: F.serverTimestamp() }); else await F.deleteDoc(D('presencia', sid)); },
     async saveToken(token) {
       await F.setDoc(D('tokens', user.uid), { token, idioma: lang, admin: isAdmin, actualitzat: F.serverTimestamp() });
     },
@@ -591,7 +611,7 @@ async function makeFirebaseDB() {
 // ============================================================
 //  Estat i arrencada
 // ============================================================
-const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null, myFb:{}, alegries:0, admTab:'cal', resum:null,
+const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CONFIG}, dies:{}, visites:[], adminMode:false, view:'loading', unsubs:[], swReg:null, myFb:{}, alegries:0, admTab:'cal', resum:null, marques:{}, presencia:{},
   selDay: today(), month: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })() };
 const $app = document.getElementById('app');
 const $dlg = document.getElementById('dlg');
@@ -639,6 +659,8 @@ function startData() {
     render();
   }));
   S.unsubs.push(S.db.onMyFeedback(f => { S.myFb = f; render(); }));
+  S.unsubs.push(S.db.onMarques(m => { S.marques = m; render(); }));
+  S.unsubs.push(S.db.onPresencia(p => { S.presencia = p; render(); }));
   S.unsubs.push(S.db.onAlegries(ymd(addDays(new Date(), -14)), n => { S.alegries = n; render(); }));
   subscribeRange();
 }
@@ -663,9 +685,11 @@ function subscribeRange() {
 // ============================================================
 //  Lògica de franges
 // ============================================================
+const isWeekend = d => parseYmd(d).getDay() % 6 === 0;
+const baseHours = d => (isWeekend(d) ? (S.config.horesCap || S.config.hores) : S.config.hores) || [];
 function hoursForDay(d) {
   const dia = S.dies[d] || {};
-  const base = S.config.hores || [];
+  const base = baseHours(d);
   const set = new Set([...base, ...(dia.horesObertes || [])]);
   (dia.horesTancades || []).forEach(h => set.delete(h));
   let hours = [...set].sort((a, b) => a - b);
@@ -887,6 +911,14 @@ function playSong(txt) {
   if (fr && fr.dataset.src !== src) { fr.src = src; fr.dataset.src = src; }
 }
 
+function visitStatus(v) {
+  const m = S.marques[v.id], p = S.presencia[`${v.data}_${v.hora}`];
+  const parts = [];
+  if (p) parts.push(`<span class="pres">${ic('heart')}${esc(t('willBe', { nom: p.nom || t('adminFallback') }))}</span>`);
+  else if (m) parts.push(`<span class="seen">${ic('check')}${esc(t('seenBy', { nom: m.nom || t('adminFallback') }))}</span>`);
+  return parts.length ? `<div style="margin-top:4px">${parts.join(' ')}</div>` : '';
+}
+
 function myVisitsBlock() {
   const mine = S.visites.filter(v => v.uid === S.me.uid && v.data >= today()).sort((a, b) => (a.data + pad(a.hora)).localeCompare(b.data + pad(b.hora)));
   let html = `<h2 class="sec-h" style="margin-top:22px">${ic('heart')}${esc(t('myVisits'))}</h2><div class="panel">`;
@@ -894,7 +926,7 @@ function myVisitsBlock() {
   mine.forEach(v => {
     const dt = parseYmd(v.data);
     html += `<div class="mine-row"><div class="mine-dot">${dt.getDate()}<small>${esc(dt.toLocaleDateString(locale(), { month: 'short' }).replace('.', ''))}</small></div>
-      <div style="flex:1;min-width:0"><b class="cap">${esc(weekday(v.data))}</b><div class="muted" style="font-size:.9rem">${slotLabel(v.hora)} · ${esc(t('people1', { n: v.persones }))}</div></div>
+      <div style="flex:1;min-width:0"><b class="cap">${esc(weekday(v.data))}</b><div class="muted" style="font-size:.9rem">${slotLabel(v.hora)} · ${esc(t('people1', { n: v.persones }))}</div>${visitStatus(v)}</div>
       <button class="btn ghost sm" data-act="cancel" data-id="${esc(v.id)}">${esc(t('cancelVisit'))}</button></div>`;
   });
   html += notifBlock();
@@ -902,14 +934,14 @@ function myVisitsBlock() {
   return html + `</div>`;
 }
 
-function notifBlock() {
+function notifBlock(admin) {
   if (S.db.demo) return '';
   const perm = ('Notification' in self) ? Notification.permission : 'unsupported';
   let inner;
   if (perm === 'granted' && localStorage.getItem('visites-notif') === '1') inner = `<p style="margin-top:6px;font-weight:700">${ic('check')} ${esc(t('notifActive'))}</p>`;
   else if (perm === 'denied') inner = `<p style="margin-top:6px">${esc(t('notifDenied'))}</p>`;
   else inner = `<button class="btn teal sm" data-act="notif">${ic('bell')}${esc(t('notifOn'))}</button>`;
-  return `<div class="info">${ic('bell', 'lg')}<div><b>${esc(t('notifTitle'))}</b><p>${esc(t('notifDesc'))}</p>${inner}</div></div>`;
+  return `<div class="info">${ic('bell', 'lg')}<div><b>${esc(t(admin ? 'adminNotifTitle' : 'notifTitle'))}</b><p>${esc(t(admin ? 'adminNotifDesc' : 'notifDesc'))}</p>${inner}</div></div>`;
 }
 
 function dayCard(d, admin) {
@@ -931,7 +963,8 @@ function dayCard(d, admin) {
       const mine = v.uid === S.me.uid;
       const pop = mine && jb && jb.d === d && jb.h === h ? ' pop' : '';
       const label = `${esc(mine && !admin ? t('you') : v.nom)}${v.persones > 1 ? ' · ' + v.persones : ''}`;
-      const del = admin ? `<button aria-label="${esc(t('deleteQ', { nom: v.nom }))}" data-act="adminDel" data-id="${esc(v.id)}" data-nom="${esc(v.nom)}">${ic('x')}</button>` : '';
+      const seen = !!S.marques[v.id];
+      const del = admin ? `<button class="seen-btn${seen ? ' on' : ''}" aria-pressed="${seen}" aria-label="${esc(t('btnSeen'))}" data-act="seen" data-id="${esc(v.id)}">${ic('check')}</button><button aria-label="${esc(t('deleteQ', { nom: v.nom }))}" data-act="adminDel" data-id="${esc(v.id)}" data-nom="${esc(v.nom)}">${ic('x')}</button>` : '';
       return `<span class="tag n${(v.n || 0) % 3}${mine ? ' mine' : ''}${pop}">${label}${del}</span>`;
     }).join('');
     let action;
@@ -940,7 +973,10 @@ function dayCard(d, admin) {
     else if (freeN <= 0) action = `<span class="badge">${esc(t('full'))}</span>`;
     else action = `<button class="btn sm" data-act="book" data-d="${d}" data-h="${h}">${esc(t('signUp'))}</button>`;
     const freeTxt = (!admin && freeN > 0 && !mineHere && !vs.length) ? `<span class="hole">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
-    html += `<div class="slot"><div class="t-h">${pad(h)}:00<small>${esc(t('until'))} ${pad(h + 1)}:00</small></div><div class="names">${tags}${freeTxt}</div><div>${action}</div></div>`;
+    const pres = S.presencia[`${d}_${h}`];
+    const presTxt = pres ? `<span class="pres">${ic('heart')}${esc(t('willBe', { nom: pres.nom || t('adminFallback') }))}</span>` : '';
+    const presBtn = admin ? `<button class="btn ghost sm pres-btn" data-act="pres" data-sid="${d}_${h}">${esc(pres ? t('btnWontBe') : t('btnWillBe'))}</button>` : '';
+    html += `<div class="slot"><div class="t-h">${pad(h)}:00<small>${esc(t('until'))} ${pad(h + 1)}:00</small></div><div class="names">${tags}${freeTxt}${presTxt}</div><div class="slot-act">${action}${presBtn}</div></div>`;
   });
   return html + `</div>`;
 }
@@ -957,10 +993,14 @@ function viewAdmin() {
   const { to } = range();
   const hoursChecks = Array.from({ length: 14 }, (_, i) => i + 8).map(h =>
     `<label><input type="checkbox" name="h" value="${h}" ${c.hores.includes(h) ? 'checked' : ''}> ${pad(h)}–${pad(h+1)}</label>`).join('');
+  const capH = c.horesCap || c.hores;
+  const hoursChecksCap = Array.from({ length: 14 }, (_, i) => i + 8).map(h =>
+    `<label><input type="checkbox" name="hc" value="${h}" ${capH.includes(h) ? 'checked' : ''}> ${pad(h)}–${pad(h+1)}</label>`).join('');
   const tabs = `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.admTab === 'cal'}" data-act="tab" data-t="cal">${ic('cal')}${esc(t('tabCal'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'sum'}" data-act="tab" data-t="sum">${ic('chart')}${esc(t('tabSum'))}</button></div>`;
   if (S.admTab === 'sum') return shell() + `<main class="page">${tabs}<div class="resum">${viewResum()}</div>${footerAdmin()}</main>`;
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(true) + `<div style="margin-top:14px">${dayCard(S.selDay, true)}</div>`;
   let right = `<h2 class="sec-h">${ic('users')}${esc(t('adminTitle'))}</h2><div class="adm">`;
+  const an = notifBlock(true); if (an) right += `<div class="panel">${an.replace('class="info"', 'class="info" style="margin-top:0"')}</div>`;
   right += `<div class="panel"><h3>${ic('link')}${esc(t('invite'))}</h3><p class="fine" style="margin-top:6px">${esc(t('inviteDesc'))}</p>
     <input type="text" id="inviteUrl" readonly value="${esc(inviteUrl || '…')}" style="margin-top:10px">
     <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-act="copyInvite">${ic('copy')}${esc(t('copy'))}</button>
@@ -977,6 +1017,7 @@ function viewAdmin() {
     <div class="row"><div><label for="sc">${esc(t('capacity'))}</label><input id="sc" name="cap" type="number" min="1" max="10" value="${c.capacitat}"></div>
     <div><label for="sd">${esc(t('daysAhead'))}</label><input id="sd" name="dies" type="number" min="1" max="120" value="${c.diesVista}"></div></div>
     <label>${esc(t('baseHours'))}</label><div class="hours">${hoursChecks}</div>
+    <label>${esc(t('weekendHours'))}</label><div class="hours">${hoursChecksCap}</div>
     <button class="btn" style="margin-top:14px" type="submit">${esc(t('save'))}</button></form></div>`;
   right += `<div class="panel"><h3>${ic('down')}${esc(t('export'))}</h3><form data-form="export"><div class="row">
     <div><label for="ef">${esc(t('from'))}</label><input id="ef" name="from" type="date" value="${ymd(addDays(new Date(), -30))}"></div>
@@ -1184,7 +1225,7 @@ function bookDlg(d, h) {
 
 function editDayDlg(d) {
   const dia = S.dies[d] || {};
-  const base = S.config.hores || [];
+  const base = baseHours(d);
   const rows = Array.from({ length: 14 }, (_, i) => i + 8).map(h => {
     const st = (dia.horesTancades || []).includes(h) ? 'closed' : (dia.horesObertes || []).includes(h) ? 'open' : 'normal';
     const normalTxt = t('hNormal') + (base.includes(h) ? ' ✓' : ' ✗');
@@ -1238,6 +1279,8 @@ document.addEventListener('click', async e => {
     else if (act === 'sugg') suggDlg();
     else if (act === 'music') toggleMusic();
     else if (act === 'playSong') playSong(el.dataset.song);
+    else if (act === 'seen') { const id = el.dataset.id; await S.db.setMarca(id, !S.marques[id], S.me.nom || ''); }
+    else if (act === 'pres') { const sid = el.dataset.sid; await S.db.setPresencia(sid, !S.presencia[sid], S.me.nom || ''); }
     else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }
     else if (act === 'tab') { S.admTab = el.dataset.t; if (S.admTab === 'sum' && !S.resum) { S.resum = rsDefaults(); loadResum(); } render(); }
     else if (act === 'rsSort') { const k = el.dataset.k; S.resum.sort = { k, dir: S.resum.sort.k === k ? -S.resum.sort.dir : 1 }; render(); }
@@ -1290,10 +1333,11 @@ document.addEventListener('submit', async e => {
     else if (kind === 'sched') {
       btn.disabled = true;
       const hores = [...f.querySelectorAll('input[name=h]:checked')].map(i => +i.value);
+      const horesCap = [...f.querySelectorAll('input[name=hc]:checked')].map(i => +i.value);
       const cap = Math.min(10, Math.max(1, parseInt(f.cap.value) || 1));
       const dies = Math.min(120, Math.max(1, parseInt(f.dies.value) || 14));
       document.activeElement && document.activeElement.blur();
-      await S.db.saveConfig({ hores, capacitat: cap, diesVista: dies }); toast(t('saved'));
+      await S.db.saveConfig({ hores, horesCap, capacitat: cap, diesVista: dies }); toast(t('saved'));
     }
     else if (kind === 'export') await exportExcel(f.from.value, f.to.value);
     else if (kind === 'rsRange') { if (!f.from.value || !f.to.value || f.from.value > f.to.value) { toast(t('err')); return; } S.resum.from = f.from.value; S.resum.to = f.to.value; const fd = parseYmd(f.from.value); S.resum.week = ymd(addDays(fd, -((fd.getDay() + 6) % 7))); if (document.activeElement) document.activeElement.blur(); await loadResum(); }

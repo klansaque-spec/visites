@@ -24,12 +24,20 @@ TXT = {
         "2h": "Avui tens visita de {h1} a {h2}. Fins ara!",
         "resum_t": "Visites de demà",
         "resum_buit": "Demà no hi ha cap visita apuntada.",
+        "nova_t": "Nova visita apuntada",
+        "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
+        "vist": "{admin} ha vist la teva visita de {dia} a les {h1}.",
+        "hisera": "{admin} hi serà {dia} a les {h1}. Fins aviat!",
     },
     "es": {
         "dia": "Recuerda: mañana {dia} tienes visita de {h1} a {h2}.",
         "2h": "Hoy tienes visita de {h1} a {h2}. ¡Hasta ahora!",
         "resum_t": "Visitas de mañana",
         "resum_buit": "Mañana no hay ninguna visita apuntada.",
+        "nova_t": "Nueva visita apuntada",
+        "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
+        "vist": "{admin} ha visto tu visita del {dia} a las {h1}.",
+        "hisera": "{admin} estará el {dia} a las {h1}. ¡Hasta pronto!",
     },
 }
 DIES = {
@@ -141,6 +149,52 @@ def main():
                 body = TXT[L]["resum_buit"]
             enviats += send(uid, body, title=f"{TXT[L]['resum_t']} · {DIES[L][dema.weekday()]}")
         estat_ref.set({"resum": s_avui}, merge=True)
+
+    # Avís als administradors de cada visita nova (catch-up: les que no s'han avisat encara)
+    futures = list(db.collection("visites").where("data", ">=", s_avui).stream())
+    admins = [u for u, tk in tokens.items() if tk.get("admin")]
+    for doc in futures:
+        v = doc.to_dict()
+        if v.get("avisAdmin"):
+            continue
+        creat = v.get("creat")
+        recent = creat is not None and (now - creat.astimezone(TZ)) < timedelta(hours=12)
+        if recent:
+            y, m, d = map(int, v["data"].split("-"))
+            dt = datetime(y, m, d, tzinfo=TZ)
+            for uid in admins:
+                L = lang(uid)
+                pers = f" ({v['persones']})" if v.get("persones", 1) > 1 else ""
+                enviats += send(uid, TXT[L]["nova"].format(nom=v.get("nom", ""), pers=pers, dia=DIES[L][dt.weekday()], d=d,
+                                                           h1=hh(v["hora"]), h2=hh(v["hora"] + 1)), title=TXT[L]["nova_t"])
+        doc.reference.update({"avisAdmin": True})
+
+    # Validació suau: avisar el visitant quan un admin marca "Vist" o "Jo hi seré"
+    def visita_text(v):
+        y, m, d = map(int, v["data"].split("-"))
+        return datetime(y, m, d, tzinfo=TZ).weekday(), hh(v["hora"])
+    for mdoc in db.collection("marques").stream():
+        mk = mdoc.to_dict()
+        if mk.get("notif"):
+            continue
+        vs = db.document(f"visites/{mdoc.id}").get()
+        if vs.exists and vs.to_dict().get("data", "") >= s_avui:
+            v = vs.to_dict(); L = lang(v.get("uid")); wd, h1 = visita_text(v)
+            enviats += send(v.get("uid"), TXT[L]["vist"].format(admin=mk.get("nom") or "La família", dia=DIES[L][wd], h1=h1))
+        mdoc.reference.update({"notif": True})
+    for pdoc in db.collection("presencia").stream():
+        pr = pdoc.to_dict()
+        if pr.get("notif"):
+            continue
+        data, hora = pdoc.id.rsplit("_", 1)
+        if data >= s_avui:
+            for vdoc in db.collection("visites").where("data", "==", data).stream():
+                v = vdoc.to_dict()
+                if str(v.get("hora")) != hora:
+                    continue
+                L = lang(v.get("uid")); wd, h1 = visita_text(v)
+                enviats += send(v.get("uid"), TXT[L]["hisera"].format(admin=pr.get("nom") or "La família", dia=DIES[L][wd], h1=h1))
+        pdoc.reference.update({"notif": True})
 
     print(f"{now:%Y-%m-%d %H:%M} · visites revisades: {len(visites)} · avisos enviats: {enviats}")
 
