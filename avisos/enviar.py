@@ -28,6 +28,9 @@ TXT = {
         "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
         "vist": "{admin} ha vist la teva visita de {dia} a les {h1}.",
         "hisera": "{admin} hi serà {dia} a les {h1}. Fins aviat!",
+        "anul_t": "Visita anul·lada",
+        "anul": "S'ha anul·lat la teva visita de {dia} a les {h1}. Motiu: {motiu}. Obre l'app per veure'n més.",
+        "mot": {"salut": "salut", "estabilitat": "estabilitat", "familia": "preferència familiar", "altres": "altres motius"},
     },
     "es": {
         "dia": "Recuerda: mañana {dia} tienes visita de {h1} a {h2}.",
@@ -38,6 +41,9 @@ TXT = {
         "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
         "vist": "{admin} ha visto tu visita del {dia} a las {h1}.",
         "hisera": "{admin} estará el {dia} a las {h1}. ¡Hasta pronto!",
+        "anul_t": "Visita anulada",
+        "anul": "Se ha anulado tu visita del {dia} a las {h1}. Motivo: {motiu}. Abre la app para ver más.",
+        "mot": {"salut": "salud", "estabilitat": "estabilidad", "familia": "preferencia familiar", "altres": "otros motivos"},
     },
 }
 DIES = {
@@ -195,6 +201,17 @@ def main():
                 L = lang(v.get("uid")); wd, h1 = visita_text(v)
                 enviats += send(v.get("uid"), TXT[L]["hisera"].format(admin=pr.get("nom") or "La família", dia=DIES[L][wd], h1=h1))
         pdoc.reference.update({"notif": True})
+
+    # Anul·lacions fetes per un admin: avisar la persona afectada
+    for adoc in db.collection("anulacions").stream():
+        an = adoc.to_dict()
+        if an.get("notif"):
+            continue
+        if an.get("data", "") >= s_avui and an.get("uid"):
+            L = lang(an["uid"]); y, m, d = map(int, an["data"].split("-"))
+            wd = datetime(y, m, d, tzinfo=TZ).weekday()
+            enviats += send(an["uid"], TXT[L]["anul"].format(dia=DIES[L][wd], h1=hh(an["hora"]), motiu=TXT[L]["mot"].get(an.get("motiu"), an.get("motiu", ""))), title=TXT[L]["anul_t"])
+        adoc.reference.update({"notif": True})
 
     print(f"{now:%Y-%m-%d %H:%M} · visites revisades: {len(visites)} · avisos enviats: {enviats}")
 

@@ -81,7 +81,7 @@ service cloud.firestore {
         && d.keys().hasAll(['data', 'hora', 'n', 'uid', 'nom', 'persones'])
         && d.uid == request.auth.uid
         && d.data is string && d.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && d.hora is int && d.n is int && d.n >= 0 && d.n < c.capacitat
+        && d.hora is int && d.n is int && d.n >= 0 && d.n < c.capacitat && d.n < 4
         && id == d.data + '_' + string(d.hora) + '_' + string(d.n)
         && d.nom is string && d.nom.size() > 0 && d.nom.size() <= 60
         && d.persones is int && d.persones >= 1 && d.persones <= 10
@@ -89,7 +89,9 @@ service cloud.firestore {
         && (!('relacio' in d) || d.relacio in ['familia', 'amic', 'feina', 'altres'])
         && (d.hora in (capDeSetmana(d.data) ? c.get('horesCap', c.hores) : c.hores) || d.hora in dia.get('horesObertes', []))
         && !(dia.get('bloquejat', false))
-        && !(d.hora in dia.get('horesTancades', []));
+        && !(d.hora in dia.get('horesTancades', []))
+        && !(dia.get('familiaDia', false))
+        && !(d.hora in dia.get('familia', []));
     }
 
     // Comentari voluntari de com ha anat la visita: només l'autor i els administradors el veuen.
@@ -146,6 +148,14 @@ service cloud.firestore {
         && (!('nota' in request.resource.data) || (request.resource.data.nota is string && request.resource.data.nota.size() <= 300));
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if false;
+    }
+
+    // Anul·lacions fetes per un admin (amb motiu): l'afectat la llegeix i la marca com a vista.
+    match /anulacions/{vid} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vista']));
     }
 
     match /tokens/{uid} {
