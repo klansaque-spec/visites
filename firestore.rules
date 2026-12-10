@@ -55,8 +55,25 @@ service cloud.firestore {
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['codi', 'creat'])
         && request.resource.data.codi is string
-        && request.resource.data.codi == get(/databases/$(db)/documents/config/secret).data.codi;
+        && request.resource.data.codi == get(/databases/$(db)/documents/config/secret).data.codi
+        && !exists(/databases/$(db)/documents/bloquejats/$(uid));
       allow delete: if isAdmin();
+    }
+
+    // Persones que un admin ha tret: no poden tornar a entrar amb l'enllaç.
+    match /bloquejats/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    // Quan algú anul·la la seva pròpia visita deixa una nota; l'script d'avisos la llegeix, avisa els admins i l'esborra.
+    match /baixes/{id} {
+      allow create: if canRead()
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'data', 'hora', 'creat'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 60
+        && request.resource.data.data is string && request.resource.data.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.hora is int;
+      allow read, update, delete: if isAdmin();
     }
 
     match /contactes/{uid} {
@@ -173,7 +190,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['token', 'idioma', 'admin', 'actualitzat'])
         && request.resource.data.token is string
         && request.resource.data.admin == isAdmin();
-      allow delete: if signedIn() && request.auth.uid == uid;
+      allow delete: if (signedIn() && request.auth.uid == uid) || isAdmin();
     }
   }
 }

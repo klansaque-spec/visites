@@ -159,6 +159,13 @@ input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}
 .blanket-art i:nth-child(5n){background:var(--cherry)}
 .foot{text-align:center;margin-top:22px}
 .hello .linkbtn{color:#cfc3dd}
+.offline-bar{background:var(--plum);color:#fff;text-align:center;font-size:.85rem;font-weight:700;padding:8px 12px;position:sticky;top:0;z-index:30}
+.next-v{margin-bottom:14px;border:2px solid var(--teal)}
+.next-k{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-weight:700;font-size:.85rem;color:var(--teal);text-transform:uppercase;letter-spacing:.04em}
+.next-row{display:flex;align-items:center;gap:12px}
+.mem-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mem-row:first-of-type{border-top:none}
+.mem-row span{flex:1;min-width:0;overflow-wrap:anywhere}
 .demo{background:var(--mustard);color:var(--wool);text-align:center;font-size:.8rem;font-weight:700;padding:6px 12px}
 .adm h3{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:800}
 .adm .row.wrap{flex-wrap:wrap}
@@ -358,6 +365,13 @@ const T = {
     rsVisitors:"Visitants", rsTimes:"Visites", rsLast:"Última visita", rsNone:"No hi ha visites en aquest període.", rsLoading:"Carregant…",
     rsPersShort:"Pers.", xlsFb:"Com ha anat", xlsFbNote:"Nota de la visita", weekOf:"Setmana del {d}", prevW:"Setmana anterior", nextW:"Setmana següent",
     xlsDate:'Data', xlsDay:'Dia', xlsSlot:'Franja', xlsName:'Nom', xlsPhone:'Telèfon', xlsPeople:'Persones', xlsRel:'Relació', xlsComment:'Comentari',
+    nextTitle:'La teva propera visita', nextToday:'Avui', nextTomorrow:'Demà', nextIn:"D'aquí a {n} dies", nextHow:'Com arribar',
+    editMe:'Canviar el meu nom o telèfon', editMeTitle:'Les teves dades', editMeHint:'Només les veu la família, per si cal avisar-te.', meSaved:'Dades desades.',
+    limitTitle:'Ja tens {n} visites apuntades', limitMsg:'Per deixar lloc a tothom, es poden tenir fins a {n} visites pendents alhora. Quan en passi una (o n\'anul·lis una), en podràs apuntar una altra.',
+    maxLabel:'Visites pendents per persona', maxHelp:'0 = sense límit. Als administradors no els afecta.',
+    offlineBar:'Sense connexió: veus les últimes dades desades. Per apuntar-te o anul·lar cal internet.', offlineAct:'Ara no hi ha connexió. Torna-ho a provar quan en tinguis.',
+    membersTitle:'Persones amb invitació', membersHint:"Si treus algú, deixarà de veure l'app, se li esborraran les visites pendents i no podrà tornar a entrar amb l'enllaç.", membersLoad:'Veure la llista', membersEmpty:'Encara no hi ha ningú.',
+    removeBtn:'Treure', removeQ:'Treure {nom}? Deixarà de veure l\'app i s\'esborraran les seves visites pendents ({n}).', removed:'{nom} ja no té accés.',
   },
   es: {
     loading:'Cargando…', lang:'Català', admin:'Administración', exitAdmin:'Salir de administración',
@@ -421,6 +435,13 @@ const T = {
     rsVisitors:"Visitantes", rsTimes:"Visitas", rsLast:"Última visita", rsNone:"No hay visitas en este periodo.", rsLoading:"Cargando…",
     rsPersShort:"Pers.", xlsFb:"Qué tal fue", xlsFbNote:"Nota de la visita", weekOf:"Semana del {d}", prevW:"Semana anterior", nextW:"Semana siguiente",
     xlsDate:'Fecha', xlsDay:'Día', xlsSlot:'Franja', xlsName:'Nombre', xlsPhone:'Teléfono', xlsPeople:'Personas', xlsRel:'Relación', xlsComment:'Comentario',
+    nextTitle:'Tu próxima visita', nextToday:'Hoy', nextTomorrow:'Mañana', nextIn:'Dentro de {n} días', nextHow:'Cómo llegar',
+    editMe:'Cambiar mi nombre o teléfono', editMeTitle:'Tus datos', editMeHint:'Solo los ve la familia, por si hay que avisarte.', meSaved:'Datos guardados.',
+    limitTitle:'Ya tienes {n} visitas apuntadas', limitMsg:'Para dejar sitio a todos, se pueden tener hasta {n} visitas pendientes a la vez. Cuando pase una (o anules una), podrás apuntarte a otra.',
+    maxLabel:'Visitas pendientes por persona', maxHelp:'0 = sin límite. No afecta a los administradores.',
+    offlineBar:'Sin conexión: ves los últimos datos guardados. Para apuntarte o anular hace falta internet.', offlineAct:'Ahora no hay conexión. Vuelve a intentarlo cuando tengas.',
+    membersTitle:'Personas con invitación', membersHint:'Si quitas a alguien, dejará de ver la app, se borrarán sus visitas pendientes y no podrá volver a entrar con el enlace.', membersLoad:'Ver la lista', membersEmpty:'Todavía no hay nadie.',
+    removeBtn:'Quitar', removeQ:'¿Quitar a {nom}? Dejará de ver la app y se borrarán sus visitas pendientes ({n}).', removed:'{nom} ya no tiene acceso.',
   }
 };
 let lang = localStorage.getItem('lang') || ((navigator.language||'ca').startsWith('es') ? 'es' : 'ca');
@@ -440,7 +461,7 @@ const endTime = h => { const [ch, cm] = String((typeof S !== 'undefined' && S.co
 const slotLabel = h => `${pad(h)}:00–${endTime(h)}`;
 const CAP_MAX = 4;
 
-const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:4, hores:[16,17,18,19], horesCap:[11,12,16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv', tancament:'19:30', ubicacio:'', parking:[] };
+const DEFAULT_CONFIG = { titol:'Visites', missatge:'', foto:'', capacitat:4, hores:[16,17,18,19], horesCap:[11,12,16,17,18,19], diesVista:14, canco:'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv', tancament:'19:30', ubicacio:'', parking:[], maxFutures:3 };
 
 // Reproductor oficial de Spotify (Spotify té els drets; sense compte se'n sent un fragment)
 function spotifyEmbed(url) {
@@ -495,7 +516,7 @@ function makeDemoDB() {
     async getMembre() { return db.membres[uid] || null; },
     async getContacte() { return db.contactes[uid] || null; },
     async join(codi, nom, telefon) {
-      if (codi !== db.secret.codi) throw { code:'bad-code' };
+      if (codi !== db.secret.codi || (db.bloquejats || {})[uid]) throw { code:'bad-code' };
       db.membres[uid] = { codi, creat: Date.now() }; db.contactes[uid] = { nom, telefon }; save();
     },
     async saveContacte(nom, telefon) { db.contactes[uid] = { nom, telefon }; save(); },
@@ -512,6 +533,8 @@ function makeDemoDB() {
       throw { code:'full' };
     },
     async cancelar(id) { delete db.visites[id]; save(); },
+    async listContactes() { return Object.entries(db.contactes).map(([u, c]) => ({ uid: u, ...c })); },
+    async treureMembre(u, vids) { db.bloquejats = db.bloquejats || {}; db.bloquejats[u] = true; delete db.membres[u]; delete db.contactes[u]; vids.forEach(id => delete db.visites[id]); save(); },
     async anullar(v, motiu, missatge) { db.anulacions = db.anulacions || {}; db.anulacions[v.id + '_' + Date.now()] = { uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, creat: Date.now() }; delete db.visites[v.id]; save(); },
     onMyAnulacions(cb) { return sub(() => cb(Object.entries(db.anulacions || {}).filter(([, a]) => a.uid === uid && !a.vista).map(([id, a]) => ({ id, ...a })))); },
     async veureAnulacio(id) { if (db.anulacions && db.anulacions[id]) { db.anulacions[id].vista = true; save(); } },
@@ -609,7 +632,21 @@ async function makeFirebaseDB() {
       }
       throw { code:'full' };
     },
-    async cancelar(id) { await F.deleteDoc(D('visites', id)); },
+    async cancelar(id, v) {
+      // Si la persona anul·la la seva pròpia visita, deixem una nota perquè l'script avisi els administradors.
+      const b = F.writeBatch(fs);
+      b.delete(D('visites', id));
+      if (v && v.uid === user.uid && v.data >= today()) b.set(F.doc(F.collection(fs, 'baixes')), { uid: user.uid, nom: String(v.nom || '—').slice(0, 60), data: v.data, hora: v.hora, creat: F.serverTimestamp() });
+      await b.commit();
+    },
+    async listContactes() { return (await F.getDocs(F.collection(fs, 'contactes'))).docs.map(d => ({ uid: d.id, ...d.data() })); },
+    async treureMembre(u, vids) {
+      const b = F.writeBatch(fs);
+      b.set(D('bloquejats', u), { creat: F.serverTimestamp() });
+      b.delete(D('membres', u)); b.delete(D('contactes', u)); b.delete(D('tokens', u));
+      vids.forEach(id => b.delete(D('visites', id)));
+      await b.commit();
+    },
     async anullar(v, motiu, missatge) {
       const b = F.writeBatch(fs);
       b.set(F.doc(F.collection(fs, 'anulacions')), { vid: v.id, uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, creat: F.serverTimestamp() });
@@ -712,6 +749,8 @@ function toast(msg, ms = 2800) {
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
+addEventListener('online', () => render());
+addEventListener('offline', () => render());
 async function boot() {
   const url = new URL(location.href);
   // L'esborrany i l'app real comparteixen domini: el codi de proves no s'ha de barrejar mai amb el real
@@ -854,6 +893,7 @@ function toggleMusic(open) {
 function render() {
   const v = S.view;
   let html = (S.db && S.db.demo) ? `<div class="demo">${esc(t(DRAFT ? 'draftBanner' : 'demo'))}${DRAFT ? ` <button class="linkbtn" style="color:inherit;min-height:0" data-act="resetDemo">${esc(t('draftReset'))}</button>` : ''}</div>` : '';
+  if (!navigator.onLine && v !== 'loading') html += `<div class="offline-bar" role="status">${esc(t('offlineBar'))}</div>`;
   if (DRAFT && v !== 'loading') html += `<button class="sugg-fab" data-act="sugg">${ic('edit')}${esc(t('suggBtn'))}</button>`;
   if (v === 'loading') html += `<div class="spin">${esc(t('loading'))}</div>`;
   else if (v === 'noinvite') html += viewNoInvite();
@@ -926,7 +966,7 @@ function viewJoin(err = '') {
 
 function viewMain() {
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(false);
-  let right = feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
+  let right = nextVisitBlock() + feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
   right += myVisitsBlock() + arriveBlock() + songsBlock() + installBlock();
   return shell() + `<main class="page"><div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
@@ -1037,6 +1077,36 @@ function visitStatus(v) {
   return parts.length ? `<div style="margin-top:4px">${parts.join(' ')}</div>` : '';
 }
 
+const pendingMine = () => { const n = new Date(), t0 = today(); return S.visites.filter(v => v.uid === S.me.uid && (v.data > t0 || (v.data === t0 && v.hora + 1 > n.getHours()))).sort((a, b) => (a.data + pad(a.hora)).localeCompare(b.data + pad(b.hora))); };
+function nextVisitBlock() {
+  const v = pendingMine()[0];
+  if (!v) return '';
+  const days = Math.round((parseYmd(v.data) - parseYmd(today())) / 864e5), dt = parseYmd(v.data);
+  const when = days <= 0 ? t('nextToday') : days === 1 ? t('nextTomorrow') : t('nextIn', { n: days });
+  return `<div class="panel next-v"><p class="next-k">${ic('heart')}${esc(t('nextTitle'))}</p>
+    <div class="next-row"><div class="mine-dot">${dt.getDate()}<small>${esc(dt.toLocaleDateString(locale(), { month: 'short' }).replace('.', ''))}</small></div>
+    <div style="flex:1;min-width:0"><b class="cap">${esc(when)} · ${esc(weekday(v.data))}</b><div class="muted" style="font-size:.95rem">${slotLabel(v.hora)}</div>${visitStatus(v)}</div>
+    ${S.config.ubicacio ? `<button class="btn ghost sm" style="flex:none" data-act="goArrive">${ic('pin')}${esc(t('nextHow'))}</button>` : ''}</div></div>`;
+}
+function editMeDlg() {
+  const c = S.contacte || {};
+  openDlg(`<h3>${esc(t('editMeTitle'))}</h3><p class="fine">${esc(t('editMeHint'))}</p>
+    <form data-dlg="me" novalidate><label for="men">${esc(t('name'))}</label><input id="men" name="nom" type="text" autocomplete="name" maxlength="60" value="${esc(c.nom || '')}">
+    <label for="met">${esc(t('phone'))}</label><input id="met" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" value="${esc(c.telefon || '')}">
+    <div class="err" id="meErr" role="alert"></div>
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('save'))}</button></div></form>`);
+  const f = $dlg.querySelector('form'); $dlg.querySelector('[data-close]').onclick = closeDlg;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const nom = f.nom.value.trim(), tel = f.tel.value.trim(), err = document.getElementById('meErr');
+    if (!nom) { err.textContent = t('errName'); f.nom.focus(); return; }
+    if (tel.replace(/\D/g, '').length < 9) { err.textContent = t('errPhone'); f.tel.focus(); return; }
+    if (!navigator.onLine) { err.textContent = t('offlineAct'); return; }
+    const b = f.querySelector('[type=submit]'); b.disabled = true;
+    try { await S.db.saveContacte(nom, tel); S.contacte = { ...(S.contacte || {}), nom, telefon: tel }; closeDlg(); toast(t('meSaved')); render(); }
+    catch (er) { console.warn(er); err.textContent = t('err'); b.disabled = false; }
+  };
+}
 function myVisitsBlock() {
   const mine = S.visites.filter(v => v.uid === S.me.uid && v.data >= today()).sort((a, b) => (a.data + pad(a.hora)).localeCompare(b.data + pad(b.hora)));
   let html = `<h2 class="sec-h" style="margin-top:22px">${ic('heart')}${esc(t('myVisits'))}</h2><div class="panel">`;
@@ -1047,6 +1117,7 @@ function myVisitsBlock() {
       <div style="flex:1;min-width:0"><b class="cap">${esc(weekday(v.data))}</b><div class="muted" style="font-size:.9rem">${slotLabel(v.hora)} · ${esc(t('people1', { n: v.persones }))}</div>${visitStatus(v)}</div>
       <button class="btn ghost sm" data-act="cancel" data-id="${esc(v.id)}">${esc(t('cancelVisit'))}</button></div>`;
   });
+  html += `<p style="margin-top:12px"><button class="linkbtn" data-act="editMe">${ic('edit')} ${esc(t('editMe'))}</button></p>`;
   html += notifBlock();
   if (mine.length) html += `<p class="fine">${esc(t('lostId'))}</p>`;
   return html + `</div>`;
@@ -1128,6 +1199,7 @@ function viewAdmin() {
     <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-act="copyInvite">${ic('copy')}${esc(t('copy'))}</button>
     <button class="btn teal sm" data-act="waInvite">${ic('send')}${esc(t('whatsapp'))}</button>
     <button class="btn ghost sm" data-act="newCode">${ic('refresh')}${esc(t('newCode'))}</button></div></div>`;
+  right += `<div class="panel"><h3>${ic('users')}${esc(t('membersTitle'))}</h3><p class="fine" style="margin-top:6px">${esc(t('membersHint'))}</p>${membersList()}</div>`;
   right += `<div class="panel"><h3>${ic('brush')}${esc(t('look'))}</h3><form data-form="look">
     <label for="lt">${esc(t('title'))}</label><input id="lt" name="titol" type="text" maxlength="60" value="${esc(c.titol)}">
     <label for="lm">${esc(t('message'))}</label><textarea id="lm" name="missatge" maxlength="500">${esc(c.missatge)}</textarea>
@@ -1141,6 +1213,8 @@ function viewAdmin() {
   right += `<div class="panel"><h3>${ic('clock')}${esc(t('schedule'))}</h3><form data-form="sched">
     <div class="row"><div><label>${esc(t('capacity'))}</label><p class="capfix">${CAP_MAX} <span class="fine">${esc(t('capFixed'))}</span></p></div>
     <div><label for="sd">${esc(t('daysAhead'))}</label><input id="sd" name="dies" type="number" min="1" max="120" value="${c.diesVista}"></div></div>
+    <label for="smax">${esc(t('maxLabel'))}</label><input id="smax" name="maxf" type="number" min="0" max="20" value="${c.maxFutures ?? 3}" style="max-width:120px">
+    <p class="fine" style="margin-top:6px">${esc(t('maxHelp'))}</p>
     <label>${esc(t('baseHours'))}</label><div class="hours">${hoursChecks}</div>
     <label>${esc(t('weekendHours'))}</label><div class="hours">${hoursChecksCap}</div>
     <button class="btn" style="margin-top:14px" type="submit">${esc(t('save'))}</button></form></div>`;
@@ -1149,6 +1223,14 @@ function viewAdmin() {
     <div><label for="et">${esc(t('to'))}</label><input id="et" name="to" type="date" value="${to}"></div></div>
     <button class="btn teal" style="margin-top:14px" type="submit">${ic('down')}${esc(t('exportBtn'))}</button></form></div></div>`;
   return shell() + `<main class="page">${tabs}<div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
+}
+
+function membersList() {
+  if (!S.members) return `<button class="btn ghost sm" style="margin-top:10px" data-act="loadMembers">${ic('users')}${esc(t('membersLoad'))}</button>`;
+  const list = S.members.filter(m => m.uid !== S.me.uid).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
+  if (!list.length) return `<p class="muted" style="margin-top:10px">${esc(t('membersEmpty'))}</p>`;
+  return `<div style="margin-top:8px">` + list.map(m => `<div class="mem-row"><span><b>${esc(m.nom || '—')}</b> <span class="muted nw">${esc(m.telefon || '')}</span></span>
+    <button class="btn ghost sm" style="flex:none" data-act="removeM" data-uid="${esc(m.uid)}">${ic('x')}${esc(t('removeBtn'))}</button></div>`).join('') + `</div>`;
 }
 
 // ---------- Comentari voluntari de la visita ----------
@@ -1358,7 +1440,7 @@ function arriveBlock() {
   const q = S.config.ubicacio;
   if (!q) return '';
   const park = S.config.parking || [];
-  return `<h2 class="sec-h" style="margin-top:22px">${ic('pin')}${esc(t('arrTitle'))}</h2>
+  return `<h2 class="sec-h" id="arribar" style="margin-top:22px">${ic('pin')}${esc(t('arrTitle'))}</h2>
   <div class="panel arrive">
     <div class="map-wrap"><iframe title="${esc(t('arrTitle'))}" src="https://www.google.com/maps?q=${enc(q)}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     <p class="addr">${ic('pin')}<b>${esc(q)}</b></p>
@@ -1462,7 +1544,7 @@ function bookDlg(d, h) {
       S.justBooked = { d, h, at: Date.now() }; closeDlg(); toast(t('booked')); render(); setTimeout(render, 1700);
     } catch (er) {
       console.warn(er);
-      document.getElementById('bookErr').textContent = er.code === 'full' ? t('slotTaken') : er.code === 'denied' ? t('bookDenied') : t('err');
+      document.getElementById('bookErr').textContent = er.code === 'full' ? t('slotTaken') : er.code === 'denied' ? t('bookDenied') : (er.code === 'unavailable' || !navigator.onLine) ? t('offlineAct') : t('err');
       btn.disabled = false;
     }
   };
@@ -1505,10 +1587,24 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+  if (!navigator.onLine && ['book', 'cancel', 'adminDel', 'fam', 'famDay', 'closeDay', 'seen', 'pres', 'addSong', 'delSong', 'editMe', 'removeM', 'loadMembers', 'newCode', 'google'].includes(act)) { toast(t('offlineAct')); return; }
   try {
     if (act === 'lang') { lang = lang === 'ca' ? 'es' : 'ca'; localStorage.setItem('lang', lang); document.documentElement.lang = lang; render(); }
-    else if (act === 'book') bookDlg(el.dataset.d, +el.dataset.h);
-    else if (act === 'cancel') { if (await confirmDlg(t('cancelQ'), t('yesCancel'))) { await S.db.cancelar(el.dataset.id); toast(t('cancelled')); } }
+    else if (act === 'book') {
+      const max = S.config.maxFutures ?? 3, n = pendingMine().length;
+      if (!S.me.isAdmin && max > 0 && n >= max) { openDlg(`<h3>${esc(t('limitTitle', { n }))}</h3><p>${esc(t('limitMsg', { n: max }))}</p><div class="dlg-actions"><button class="btn" data-close>OK</button></div>`); $dlg.querySelector('[data-close]').onclick = closeDlg; return; }
+      bookDlg(el.dataset.d, +el.dataset.h);
+    }
+    else if (act === 'cancel') { const v = S.visites.find(x => x.id === el.dataset.id); if (await confirmDlg(t('cancelQ'), t('yesCancel'))) { await S.db.cancelar(el.dataset.id, v); toast(t('cancelled')); } }
+    else if (act === 'editMe') editMeDlg();
+    else if (act === 'goArrive') { const a = document.getElementById('arribar'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (act === 'loadMembers') { S.members = await S.db.listContactes(); render(); }
+    else if (act === 'removeM') {
+      const m = (S.members || []).find(x => x.uid === el.dataset.uid); if (!m) return;
+      const vids = S.visites.filter(v => v.uid === m.uid && v.data >= today()).map(v => v.id);
+      if (!(await confirmDlg(t('removeQ', { nom: m.nom || '—', n: vids.length }), t('removeBtn')))) return;
+      await S.db.treureMembre(m.uid, vids); S.members = S.members.filter(x => x.uid !== m.uid); toast(t('removed', { nom: m.nom || '—' })); render();
+    }
     else if (act === 'notif') await enableNotifications();
     else if (act === 'admin') {
       if (S.adminMode) { S.adminMode = false; render(); }
@@ -1595,7 +1691,8 @@ document.addEventListener('submit', async e => {
       document.activeElement && document.activeElement.blur();
       const t0 = today(); const affected = S.visites.filter(v => v.data >= t0 && !((S.dies[v.data] || {}).horesObertes || []).includes(v.hora) && !((parseYmd(v.data).getDay() % 6 === 0) ? horesCap : hores).includes(v.hora));
       if (!(await cancelAffected(affected))) { btn.disabled = false; return; }
-      await S.db.saveConfig({ hores, horesCap, capacitat: cap, diesVista: dies }); toast(t('saved'));
+      const maxFutures = Math.min(20, Math.max(0, parseInt(f.maxf.value, 10) || 0));
+      await S.db.saveConfig({ hores, horesCap, capacitat: cap, diesVista: dies, maxFutures }); toast(t('saved'));
     }
     else if (kind === 'export') await exportExcel(f.from.value, f.to.value);
     else if (kind === 'rsRange') { if (!f.from.value || !f.to.value || f.from.value > f.to.value) { toast(t('err')); return; } S.resum.from = f.from.value; S.resum.to = f.to.value; const fd = parseYmd(f.from.value); S.resum.week = ymd(addDays(fd, -((fd.getDay() + 6) % 7))); if (document.activeElement) document.activeElement.blur(); await loadResum(); }

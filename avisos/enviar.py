@@ -28,6 +28,8 @@ TXT = {
         "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
         "vist": "{admin} ha vist la teva visita de {dia} a les {h1}.",
         "hisera": "{admin} hi serà {dia} a les {h1}. Fins aviat!",
+        "baixa_t": "Visita desapuntada",
+        "baixa": "{nom} s'ha desapuntat · {dia} {d} a les {h1}",
         "anul_t": "Visita anul·lada",
         "anul": "S'ha anul·lat la teva visita de {dia} a les {h1}. Motiu: {motiu}. Obre l'app per veure'n més.",
         "mot": {"salut": "salut", "estabilitat": "estabilitat", "familia": "preferència familiar", "altres": "altres motius"},
@@ -41,6 +43,8 @@ TXT = {
         "nova": "{nom}{pers} · {dia} {d} de {h1} a {h2}",
         "vist": "{admin} ha visto tu visita del {dia} a las {h1}.",
         "hisera": "{admin} estará el {dia} a las {h1}. ¡Hasta pronto!",
+        "baixa_t": "Visita cancelada",
+        "baixa": "{nom} se ha borrado · {dia} {d} a las {h1}",
         "anul_t": "Visita anulada",
         "anul": "Se ha anulado tu visita del {dia} a las {h1}. Motivo: {motiu}. Abre la app para ver más.",
         "mot": {"salut": "salud", "estabilitat": "estabilidad", "familia": "preferencia familiar", "altres": "otros motivos"},
@@ -217,6 +221,17 @@ def main():
             wd = datetime(y, m, d, tzinfo=TZ).weekday()
             enviats += send(an["uid"], TXT[L]["anul"].format(dia=DIES[L][wd], h1=hh(an["hora"]), motiu=TXT[L]["mot"].get(an.get("motiu"), an.get("motiu", ""))), title=TXT[L]["anul_t"])
         adoc.reference.update({"notif": True})
+
+    # Visitants que anul·len la seva pròpia visita: avisar els administradors i esborrar la nota
+    for bdoc in db.collection("baixes").stream():
+        bx = bdoc.to_dict()
+        if bx.get("data", "") >= s_avui and isinstance(bx.get("hora"), int):
+            y, m, d = map(int, bx["data"].split("-"))
+            wd = datetime(y, m, d, tzinfo=TZ).weekday()
+            for uid in admins:
+                L = lang(uid)
+                enviats += send(uid, TXT[L]["baixa"].format(nom=bx.get("nom", ""), dia=DIES[L][wd], d=d, h1=hh(bx["hora"])), title=TXT[L]["baixa_t"])
+        bdoc.reference.delete()
 
     print(f"{now:%Y-%m-%d %H:%M} · visites revisades: {len(visites)} · avisos enviats: {enviats}")
 
