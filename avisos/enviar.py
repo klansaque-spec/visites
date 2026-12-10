@@ -71,6 +71,11 @@ def hh(h):
     return f"{h:02d}:00"
 
 
+def fi(h):
+    # La franja de les 19:00 acaba a les 19:30 (hora de tancament del centre)
+    return "19:30" if h == 19 else hh(h + 1)
+
+
 def main():
     firebase_admin.initialize_app(credentials.Certificate(carregar_clau(os.environ["FIREBASE_SA"])))
     db = firestore.client()
@@ -104,9 +109,9 @@ def main():
         except (messaging.UnregisteredError, messaging.SenderIdMismatchError):
             db.document(f"tokens/{uid}").delete()
             tokens.pop(uid, None)
-            print(f"token caducat esborrat: {uid}")
+            print("token caducat esborrat")
         except Exception as e:  # un error amb un mòbil no ha d'aturar la resta
-            print(f"error enviant a {uid}: {e}")
+            print(f"error enviant un avís: {type(e).__name__}")
         return 0
 
     visites = list(db.collection("visites").where("data", "in", [s_avui, s_dema]).stream())
@@ -119,7 +124,7 @@ def main():
             continue
         uid = v.get("uid")
         L = lang(uid)
-        h1, h2 = hh(v["hora"]), hh(v["hora"] + 1)
+        h1, h2 = hh(v["hora"]), fi(v["hora"])
         creat = v.get("creat")
         recent = creat is not None and (now - creat.astimezone(TZ)) < timedelta(minutes=45)
         upd = {}
@@ -172,7 +177,7 @@ def main():
                 L = lang(uid)
                 pers = f" ({v['persones']})" if v.get("persones", 1) > 1 else ""
                 enviats += send(uid, TXT[L]["nova"].format(nom=v.get("nom", ""), pers=pers, dia=DIES[L][dt.weekday()], d=d,
-                                                           h1=hh(v["hora"]), h2=hh(v["hora"] + 1)), title=TXT[L]["nova_t"])
+                                                           h1=hh(v["hora"]), h2=fi(v["hora"])), title=TXT[L]["nova_t"])
         doc.reference.update({"avisAdmin": True})
 
     # Validació suau: avisar el visitant quan un admin marca "Vist" o "Jo hi seré"
