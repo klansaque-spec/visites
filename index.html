@@ -714,10 +714,12 @@ const isStandalone = matchMedia('(display-mode: standalone)').matches || navigat
 
 async function boot() {
   const url = new URL(location.href);
-  const c = url.searchParams.get('c');
-  if (c) localStorage.setItem('visites-codi', c.trim());
+  // L'esborrany i l'app real comparteixen domini: el codi de proves no s'ha de barrejar mai amb el real
+  if (!DEMO && localStorage.getItem('visites-codi') === 'demo') localStorage.removeItem('visites-codi');
+  let c = url.searchParams.get('c');
+  if (c === 'demo' && !DEMO) { url.searchParams.delete('c'); c = null; history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  if (c && !DRAFT) localStorage.setItem('visites-codi', c.trim());
   else if (localStorage.getItem('visites-codi') && !DRAFT) { url.searchParams.set('c', localStorage.getItem('visites-codi')); history.replaceState(null, '', url.pathname + url.search + url.hash); }
-  if (DRAFT && !localStorage.getItem('visites-codi')) localStorage.setItem('visites-codi', 'demo');
   if ('serviceWorker' in navigator) {
     try { S.swReg = await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('SW', e); }
   }
@@ -727,7 +729,7 @@ async function boot() {
     S.membre = await S.db.getMembre().catch(() => null);
   } catch (e) { console.error(e); $app.innerHTML = `<div class="spin">${esc(t('err'))}</div>`; return; }
   if (S.membre || S.me.isAdmin) { startData(); refreshNotifications(); }
-  else S.view = localStorage.getItem('visites-codi') ? 'join' : 'noinvite';
+  else S.view = (DRAFT || localStorage.getItem('visites-codi')) ? 'join' : 'noinvite';
   render();
 }
 
@@ -1569,7 +1571,7 @@ document.addEventListener('submit', async e => {
       if (!nom) { errEl.textContent = t('errName'); f.nom.focus(); return; }
       if (tel.replace(/\D/g, '').length < 9) { errEl.textContent = t('errPhone'); f.tel.focus(); return; }
       btn.disabled = true;
-      try { await S.db.join(localStorage.getItem('visites-codi') || '', nom, tel); }
+      try { await S.db.join(DRAFT ? 'demo' : (localStorage.getItem('visites-codi') || ''), nom, tel); }
       catch (er) { console.warn(er); errEl.textContent = er.code === 'bad-code' ? t('errCode') : t('err'); btn.disabled = false; return; }
       if (document.activeElement) document.activeElement.blur();
       S.membre = { ok: true }; S.contacte = { nom, telefon: tel }; startData(); render();
