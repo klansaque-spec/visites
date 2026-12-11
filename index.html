@@ -764,6 +764,22 @@ function toast(msg, ms = 2800) {
 }
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(navigator.userAgent);
+// Obre el WhatsApp personal (no el Business). A Android forcem l'app com.whatsapp; si no hi és, s'obre wa.me.
+// A iPhone fem servir whatsapp:// i, si no s'obre res, wa.me.
+function waWeb(text, phone) { return 'https://wa.me/' + (phone || '') + '?text=' + encodeURIComponent(text); }
+function waHref(text, phone) {
+  const q = (phone ? 'phone=' + phone + '&' : '') + 'text=' + encodeURIComponent(text);
+  if (isAndroid) return `intent://send?${q}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(waWeb(text, phone))};end`;
+  if (isIOS) return 'whatsapp://send?' + q;
+  return waWeb(text, phone);
+}
+function openWa(text, phone) {
+  const href = waHref(text, phone);
+  if (!isAndroid && !isIOS) { window.open(href, '_blank', 'noopener'); return; }
+  if (isIOS) { const t0 = setTimeout(() => { if (!document.hidden) location.href = waWeb(text, phone); }, 1500); addEventListener('pagehide', () => clearTimeout(t0), { once: true }); }
+  location.href = href;
+}
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 addEventListener('online', () => render());
@@ -1410,7 +1426,7 @@ async function contactDlg(v, msg) {
   const num = tel.replace(/[^\d+]/g, ''), wa = num.replace(/^\+/, '').replace(/^(\d{9})$/, '34$1');
   const text = t('waCancel', { dia: weekday(v.data), h: slotLabel(v.hora) }) + (msg ? ' ' + msg : '');
   openDlg(`<h3>${esc(t('contactTitle', { nom: v.nom }))}</h3><p class="fine">${esc(t('contactHint'))}</p>
-    ${num ? `<div class="nav-btns" style="margin-top:14px"><a class="btn teal" href="https://wa.me/${wa}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${ic('send')}WhatsApp</a><a class="btn" href="tel:${num}">${ic('phone')}${esc(t('call'))}</a></div>` : `<p class="muted">${esc(t('noPhone'))}</p>`}
+    ${num ? `<div class="nav-btns" style="margin-top:14px"><button class="btn teal" type="button" data-act="waTo" data-phone="${esc(wa)}" data-text="${esc(text)}">${ic('send')}WhatsApp</button><a class="btn" href="tel:${num}">${ic('phone')}${esc(t('call'))}</a></div>` : `<p class="muted">${esc(t('noPhone'))}</p>`}
     <div class="dlg-actions"><button class="btn ghost" data-close>${esc(t('cancel'))}</button></div>`);
   $dlg.querySelector('[data-close]').onclick = closeDlg;
 }
@@ -1666,7 +1682,8 @@ document.addEventListener('click', async e => {
       subscribeRange(); render();
     }
     else if (act === 'copyInvite') { await navigator.clipboard.writeText(inviteUrl); toast(t('copied')); }
-    else if (act === 'waInvite') { const msg = (S.config.titol || '') + '\n' + inviteUrl; window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); }
+    else if (act === 'waInvite') { const msg = (S.config.titol || '') + '\n' + inviteUrl; openWa(msg); }
+    else if (act === 'waTo') openWa(el.dataset.text, el.dataset.phone);
     else if (act === 'newCode') { if (await confirmDlg(t('newCodeQ'), t('newCode'), false)) { const c = newCode(); await S.db.setSecret(c); inviteUrl = ''; await afterAdminRender(); } }
   } catch (er) { console.warn(er); toast(t('err')); }
 });
