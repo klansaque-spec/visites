@@ -346,6 +346,7 @@ const T = {
     name:'El teu nom', namePh:'Ex.: Anna Puig', phone:'Telèfon', phonePh:'Ex.: 600 123 456', enter:'Entrar',
     errName:'Escriu el teu nom.', errPhone:'Escriu un telèfon vàlid.', errCode:'L\'enllaç d\'invitació no és vàlid o ha caducat. Demana\'n un de nou.',
     calendar:'Tria quan vols venir', myVisits:'Les meves visites', noMine:'Encara no t\'has apuntat a cap visita.',
+    dayTaken:'Aquest dia ja té visita. Tria\'n un altre.', dayBusy:'Dia ocupat', dayTakenErr:'Algú acaba de demanar aquest dia. Tria\'n un altre.', closeThisDay:'Tancar aquest dia', openThisDay:'Obrir aquest dia', oneVisitInfo:'Cada dia només hi pot haver una visita, de màxim 4 persones.',
     signUp:"M'hi apunto", full:'Completa', closed:'Tancat', dayClosed:'Aquest dia no hi ha visites.',
     freeN:'{n} lloc lliure', freeNs:'{n} llocs lliures', youreIn:'Ja hi ets',
     bookTitle:'Apuntar-se a la visita', people:'Quantes persones veniu?', relation:'Relació amb ell',
@@ -423,6 +424,7 @@ const T = {
     name:'Tu nombre', namePh:'Ej.: Ana Puig', phone:'Teléfono', phonePh:'Ej.: 600 123 456', enter:'Entrar',
     errName:'Escribe tu nombre.', errPhone:'Escribe un teléfono válido.', errCode:'El enlace de invitación no es válido o ha caducado. Pide uno nuevo.',
     calendar:'Elige cuándo quieres venir', myVisits:'Mis visitas', noMine:'Todavía no te has apuntado a ninguna visita.',
+    dayTaken:'Este día ya tiene visita. Elige otro.', dayBusy:'Día ocupado', dayTakenErr:'Alguien acaba de pedir este día. Elige otro.', closeThisDay:'Cerrar este día', openThisDay:'Abrir este día', oneVisitInfo:'Cada día solo puede haber una visita, de máximo 4 personas.',
     signUp:'Apuntarme', full:'Completa', closed:'Cerrado', dayClosed:'Este día no hay visitas.',
     freeN:'{n} plaza libre', freeNs:'{n} plazas libres', youreIn:'Ya estás',
     bookTitle:'Apuntarse a la visita', people:'¿Cuántas personas venís?', relation:'Relación con él',
@@ -575,12 +577,9 @@ function makeDemoDB() {
     onVisites(from, to, cb) { return sub(() => cb(Object.entries(db.visites).filter(([,v]) => v.data >= from && v.data <= to).map(([id,v]) => ({ id, ...v })))); },
     async listVisites(from, to) { return Object.entries(db.visites).filter(([,v]) => v.data >= from && v.data <= to).map(([id,v]) => ({ id, ...v })); },
     async reservar(v) {
-      const cap = db.config.capacitat;
-      for (let n = 0; n < cap; n++) {
-        const id = `${v.data}_${v.hora}_${n}`;
-        if (!db.visites[id]) { db.visites[id] = { ...v, n, uid, creat: Date.now(), estat: admin ? 'confirmada' : 'pendent' }; save(); return id; }
-      }
-      throw { code:'full' };
+      if (Object.values(db.visites).some(x => x.data === v.data)) throw { code:'full' };
+      const id = `${v.data}_${v.hora}_0`;
+      db.visites[id] = { ...v, n: 0, uid, creat: Date.now(), estat: admin ? 'confirmada' : 'pendent' }; save(); return id;
     },
     async cancelar(id) { delete db.visites[id]; save(); },
     async listContactes() { return Object.entries(db.contactes).map(([u, c]) => ({ uid: u, ...c })); },
@@ -665,22 +664,25 @@ async function makeFirebaseDB() {
       const q = F.query(F.collection(fs, 'visites'), F.where('data', '>=', from), F.where('data', '<=', to));
       return (await F.getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
     },
-    async reservar(v, cap) {
-      for (let n = 0; n < cap; n++) {
-        const ref = D('visites', `${v.data}_${v.hora}_${n}`);
-        try {
-          const ok = await F.runTransaction(fs, async tx => {
-            const s = await tx.get(ref);
-            if (s.exists()) return false;
-            tx.set(ref, { ...v, n, uid: user.uid, estat: confirma ? 'confirmada' : 'pendent', creat: F.serverTimestamp() });
-            return true;
-          });
-          if (ok) return ref.id;
-        } catch (e) {
-          if (e.code === 'permission-denied') { const s2 = await F.getDoc(ref).catch(() => null); if (!(s2 && s2.exists())) throw { code: 'denied' }; }
-          else if (e.code !== 'aborted') throw e;
-        }
+    async reservar(v) {
+      // Un dia, una visita: es llegeixen dins la mateixa transacció totes les franges possibles del dia (8 a 21 h),
+      // així si dues persones demanen alhora el mateix dia, només n'entra una.
+      const ref = D('visites', `${v.data}_${v.hora}_0`);
+      const refs = Array.from({ length: 14 }, (_, i) => D('visites', `${v.data}_${i + 8}_0`));
+      let ok;
+      try {
+        ok = await F.runTransaction(fs, async tx => {
+          const snaps = await Promise.all(refs.map(r => tx.get(r)));
+          if (snaps.some(s => s.exists())) return false;
+          tx.set(ref, { ...v, n: 0, uid: user.uid, estat: confirma ? 'confirmada' : 'pendent', creat: F.serverTimestamp() });
+          return true;
+        });
+      } catch (e) {
+        if (e.code === 'permission-denied') { const s2 = await F.getDoc(ref).catch(() => null); if (!(s2 && s2.exists())) throw { code: 'denied' }; throw { code: 'full' }; }
+        if (e.code === 'aborted') throw { code: 'full' };
+        throw e;
       }
+      if (ok) return ref.id;
       throw { code:'full' };
     },
     async cancelar(id, v) {
@@ -1065,11 +1067,14 @@ function dayFill(d) {
   if (dia.bloquejat) return { st: 'closed' };
   const hours = hoursForDay(d);
   if (!hours.length) return { st: 'closed' };
+  if (dayTaken(d)) return { st: 'full', ratio: 1 };
   const cap = Math.min(S.config.capacitat || CAP_MAX, CAP_MAX), total = hours.length * cap;
   const booked = hours.reduce((n, h) => n + (isFamily(d, h) ? cap : Math.min(cap, visitsAt(d, h).length)), 0);
   return { st: booked === 0 ? 'free' : booked < total ? 'some' : 'full', ratio: booked / total };
 }
 function dayStatus(d) { return dayFill(d).st; }
+// Cada dia només hi pot haver una visita (de fins a 4 persones). Les franges de família també compten.
+function dayTaken(d) { const di = S.dies[d] || {}; return S.visites.some(v => v.data === d) || !!di.familiaDia || (di.familia || []).length > 0; }
 function monthGrid(admin) {
   const y = S.month.getFullYear(), m = S.month.getMonth();
   const first = new Date(y, m, 1), nDays = new Date(y, m + 1, 0).getDate();
@@ -1226,13 +1231,15 @@ function dayCard(d, admin) {
   const dia = S.dies[d] || {};
   const jb = justBooked();
   let html = `<div class="panel day"><div class="row" style="align-items:center;justify-content:space-between"><h2 class="cap" style="flex:1">${esc(dayLabel(d))}</h2>`;
-  if (admin) html += `<button class="btn ghost sm" style="flex:none" data-act="editDay" data-d="${d}">${ic('edit')}${esc(t('editDay'))}</button>`;
   html += `</div>`;
+  if (admin) html += `<div class="row wrap" style="gap:8px;margin-top:8px"><button class="btn ghost sm" style="flex:none" data-act="closeDay" data-d="${d}">${ic(dia.bloquejat ? 'check' : 'x')}${esc(t(dia.bloquejat ? 'openThisDay' : 'closeThisDay'))}</button><button class="btn ghost sm" style="flex:none" data-act="editDay" data-d="${d}">${ic('edit')}${esc(t('editDay'))}</button></div>`;
   if (dia.nota) html += `<div class="nota">${ic('note')}<span>${esc(dia.nota)}</span></div>`;
   if (dia.bloquejat) return html + `<p class="closed-txt">${esc(t('dayClosed'))}</p></div>`;
   const hours = hoursForDay(d);
   if (!hours.length) return html + `<p class="closed-txt">${esc(t('dayClosed'))}</p></div>`;
-  const cap = Math.min(S.config.capacitat || CAP_MAX, CAP_MAX);
+  const cap = 1;
+  const taken = dayTaken(d), mineDay = S.visites.some(v => v.data === d && v.uid === S.me.uid);
+  if (!admin && taken && !mineDay) html += `<p class="fine" style="margin:6px 0 2px">${esc(t('dayTaken'))}</p>`;
   hours.forEach(h => {
     const vs = visitsAt(d, h);
     const mineHere = vs.some(v => v.uid === S.me.uid);
@@ -1251,9 +1258,10 @@ function dayCard(d, admin) {
     else if (fam && !mineHere) action = `<span class="badge fam">${esc(t('famBadge'))}</span>`;
     else if (mineHere) action = isConf(vs.find(v => v.uid === S.me.uid)) ? `<span class="badge in">${ic('check')}${esc(t('youreIn'))}</span>` : `<span class="st-pend">${ic('clock')}${esc(t('pendShort'))}</span>`;
     else if (freeN <= 0) action = `<span class="badge">${esc(t('full'))}</span>`;
+    else if (taken) action = `<span class="badge">${esc(t('dayBusy'))}</span>`;
     else if (tooLate(d, h)) action = `<button class="badge" style="border:none" data-act="tooLate">${ic('clock')}${esc(t('tooLate'))}</button>`;
     else action = `<button class="btn sm" data-act="book" data-d="${d}" data-h="${h}">${esc(t('signUp'))}</button>`;
-    const freeTxt = (!admin && freeN > 0 && !mineHere && !vs.length) ? `<span class="hole">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
+    const freeTxt = (!admin && !taken && freeN > 0 && !mineHere && !vs.length) ? `<span class="hole">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
     const pres = S.presencia[`${d}_${h}`];
     const presTxt = pres ? `<span class="pres">${ic('heart')}${esc(t('willBe', { nom: pres.nom || t('adminFallback') }))}</span>` : '';
     const presBtn = admin ? `<button class="btn ghost sm pres-btn" data-act="pres" data-sid="${d}_${h}">${esc(pres ? t('btnWontBe') : t('btnWillBe'))}</button><button class="btn ghost sm pres-btn${fam ? ' on' : ''}" data-act="fam" data-d="${d}" data-h="${h}">${esc(fam ? t('famOff') : t('famOn'))}</button>` : '';
@@ -1688,10 +1696,11 @@ function bookDlg(d, h) {
   openDlg(`<h3 class="cap">${esc(dayLabel(d))}</h3><p class="muted">${slotLabel(h)}</p>
     <form data-dlg="book" novalidate>
       ${(S.contacte && S.contacte.nom) ? '' : `<label for="bn" style="margin-top:0">${esc(t('name'))}</label><input id="bn" name="nom" type="text" autocomplete="name" maxlength="60" placeholder="${esc(t('namePh'))}" value="${esc(S.me.nom || '')}">`}
-      <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(6)}</select></div>
+      <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(4)}</select></div>
       <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
         ${['familia','amic','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
       <label for="bc">${esc(t('comment'))}</label><textarea id="bc" name="comentari" maxlength="300" placeholder="${esc(t('commentPh'))}"></textarea>
+      <p class="fine" style="margin-top:12px">${esc(t('oneVisitInfo'))}</p>
       ${S.me.confirma ? '' : `<div class="req-info">${ic('clock')}<span>${esc(t('reqInfo'))}</span></div>`}
       <div class="err" id="bookErr"></div>
       <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(S.me.confirma ? t('confirm') : t('reqBtn'))}</button></div>
@@ -1709,15 +1718,16 @@ function bookDlg(d, h) {
       const tel = (S.contacte && S.contacte.telefon) || '';
       S.db.saveContacte(nom, tel).then(() => { S.contacte = { ...(S.contacte || {}), nom, telefon: tel }; }).catch(er => console.warn(er));
     }
+    if (dayTaken(d)) { document.getElementById('bookErr').textContent = t('dayTakenErr'); return; }
     btn.disabled = true;
     try {
       const vdata = { data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() };
-      await S.db.reservar(vdata, Math.min(S.config.capacitat || CAP_MAX, CAP_MAX));
+      await S.db.reservar(vdata);
       S.justBooked = { d, h, at: Date.now() }; closeDlg(); render(); setTimeout(render, 1700);
       if (S.me.confirma) toast(t('booked')); else reqSentDlg(d, h);
     } catch (er) {
       console.warn(er);
-      document.getElementById('bookErr').textContent = er.code === 'full' ? t('slotTaken') : er.code === 'denied' ? t('bookDenied') : (er.code === 'unavailable' || !navigator.onLine) ? t('offlineAct') : t('err');
+      document.getElementById('bookErr').textContent = er.code === 'full' ? t('dayTakenErr') : er.code === 'denied' ? t('bookDenied') : (er.code === 'unavailable' || !navigator.onLine) ? t('offlineAct') : t('err');
       btn.disabled = false;
     }
   };
