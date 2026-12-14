@@ -394,7 +394,7 @@ const T = {
     xlsDate:'Data', xlsDay:'Dia', xlsSlot:'Franja', xlsName:'Nom', xlsPhone:'Telèfon', xlsPeople:'Persones', xlsRel:'Relació', xlsComment:'Comentari',
     nextTitle:'La teva propera visita', nextToday:'Avui', nextTomorrow:'Demà', nextIn:"D'aquí a {n} dies", nextHow:'Com arribar',
     editMe:'Canviar el meu nom o telèfon', editMeTitle:'Les teves dades', editMeHint:'Només les veu la família, per si cal avisar-te.', meSaved:'Dades desades.',
-    pendBadge:'Pendent de confirmar', confBadge:'Confirmada', pendShort:'Pendent',
+    tooLate:"Massa d'hora", tooLateMsg:"Les visites s'han de demanar com a mínim 4 hores abans, perquè la Maki tingui temps de confirmar-les. Per a una visita d'última hora, parla directament amb ella.", pendBadge:'Pendent de confirmar', confBadge:'Confirmada', pendShort:'Pendent',
     reqInfo:"La teva petició quedarà pendent fins que la Maki la confirmi. Rebràs un avís a l'app quan estigui confirmada.", reqBtn:'Enviar petició',
     reqSentT:'Petició enviada', reqSent1:"Ara la Maki l'ha de confirmar. Mentrestant la plaça queda guardada per a tu.", reqSent2:"Quan la confirmi, rebràs un avís al mòbil i aquí veuràs «Confirmada».", reqSent3:"Si no es pot confirmar com a mínim 3 hores abans, s'anul·larà sola i també t'avisarem.", reqSentNotif:"Activa els avisos perquè t'arribi la confirmació:", reqOk:'Entesos',
     pendTitle:'Peticions per confirmar', pendNone:'No hi ha cap petició pendent.', pendOnlyMaki:'Les confirma la Maki.', pendConfirm:'Confirmar', pendReject:'Rebutjar', pendDone:'Visita confirmada. Li arribarà un avís.',
@@ -470,7 +470,7 @@ const T = {
     xlsDate:'Fecha', xlsDay:'Día', xlsSlot:'Franja', xlsName:'Nombre', xlsPhone:'Teléfono', xlsPeople:'Personas', xlsRel:'Relación', xlsComment:'Comentario',
     nextTitle:'Tu próxima visita', nextToday:'Hoy', nextTomorrow:'Mañana', nextIn:'Dentro de {n} días', nextHow:'Cómo llegar',
     editMe:'Cambiar mi nombre o teléfono', editMeTitle:'Tus datos', editMeHint:'Solo los ve la familia, por si hay que avisarte.', meSaved:'Datos guardados.',
-    pendBadge:'Pendiente de confirmar', confBadge:'Confirmada', pendShort:'Pendiente',
+    tooLate:'Muy justo', tooLateMsg:'Las visitas se tienen que pedir como mínimo 4 horas antes, para que Maki tenga tiempo de confirmarlas. Para una visita de última hora, habla directamente con ella.', pendBadge:'Pendiente de confirmar', confBadge:'Confirmada', pendShort:'Pendiente',
     reqInfo:"Tu petición quedará pendiente hasta que Maki la confirme. Recibirás un aviso en la app cuando esté confirmada.", reqBtn:'Enviar petición',
     reqSentT:'Petición enviada', reqSent1:"Ahora Maki tiene que confirmarla. Mientras tanto la plaza queda guardada para ti.", reqSent2:"Cuando la confirme, recibirás un aviso en el móvil y aquí verás «Confirmada».", reqSent3:"Si no se puede confirmar como mínimo 3 horas antes, se anulará sola y también te avisaremos.", reqSentNotif:"Activa los avisos para que te llegue la confirmación:", reqOk:'Entendido',
     pendTitle:'Peticiones por confirmar', pendNone:'No hay ninguna petición pendiente.', pendOnlyMaki:'Las confirma Maki.', pendConfirm:'Confirmar', pendReject:'Rechazar', pendDone:'Visita confirmada. Le llegará un aviso.',
@@ -869,6 +869,8 @@ function subRange() {
   return { from: lo, to: me > to ? me : to };
 }
 const isConf = v => v && v.estat === 'confirmada';
+// Peticions: cal demanar-les amb 4 h de marge (l'script anul·la les no confirmades 3 h abans).
+const tooLate = (d, h) => !S.me.confirma && (parseYmd(d).getTime() + h * 36e5 - Date.now()) < 4 * 36e5;
 // Si tinc l'app oberta i la Maki confirma una visita meva, ho dic a l'instant.
 function notifyConfirmed(nova) {
   if (!S.me || S.adminMode) return;
@@ -1235,6 +1237,7 @@ function dayCard(d, admin) {
     else if (fam && !mineHere) action = `<span class="badge fam">${esc(t('famBadge'))}</span>`;
     else if (mineHere) action = isConf(vs.find(v => v.uid === S.me.uid)) ? `<span class="badge in">${ic('check')}${esc(t('youreIn'))}</span>` : `<span class="st-pend">${ic('clock')}${esc(t('pendShort'))}</span>`;
     else if (freeN <= 0) action = `<span class="badge">${esc(t('full'))}</span>`;
+    else if (tooLate(d, h)) action = `<button class="badge" style="border:none" data-act="tooLate">${ic('clock')}${esc(t('tooLate'))}</button>`;
     else action = `<button class="btn sm" data-act="book" data-d="${d}" data-h="${h}">${esc(t('signUp'))}</button>`;
     const freeTxt = (!admin && freeN > 0 && !mineHere && !vs.length) ? `<span class="hole">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
     const pres = S.presencia[`${d}_${h}`];
@@ -1734,6 +1737,7 @@ document.addEventListener('click', async e => {
     else if (act === 'playSong') playSong(el.dataset.song);
     else if (act === 'addSong') songDlg();
     else if (act === 'delSong') { if (await confirmDlg(t('songDelQ'), t('songDel'))) await S.db.delCanco(el.dataset.id); }
+    else if (act === 'tooLate') { openDlg(`<h3>${esc(t('tooLate'))}</h3><p>${esc(t('tooLateMsg'))}</p><div class="dlg-actions"><button class="btn" data-close>OK</button></div>`); $dlg.querySelector('[data-close]').onclick = closeDlg; }
     else if (act === 'pendOk') { const v = S.visites.find(x => x.id === el.dataset.id); if (v && S.me.confirma) { el.disabled = true; try { await S.db.confirmar(v); toast(t('pendDone')); } catch (er) { console.warn(er); toast(t('err')); el.disabled = false; } } }
     else if (act === 'pendNo') { const v = S.visites.find(x => x.id === el.dataset.id); if (v && S.me.confirma) anulDlg(v, 'salut', true); }
     else if (act === 'seen') { const id = el.dataset.id, v = S.visites.find(x => x.id === id); await S.db.setMarca(id, !markOf(v), S.me.nom || '', v && v.uid); }
