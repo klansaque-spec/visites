@@ -1687,6 +1687,7 @@ function bookDlg(d, h) {
   const opts = n => Array.from({ length: n }, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('');
   openDlg(`<h3 class="cap">${esc(dayLabel(d))}</h3><p class="muted">${slotLabel(h)}</p>
     <form data-dlg="book" novalidate>
+      ${(S.contacte && S.contacte.nom) ? '' : `<label for="bn" style="margin-top:0">${esc(t('name'))}</label><input id="bn" name="nom" type="text" autocomplete="name" maxlength="60" placeholder="${esc(t('namePh'))}" value="${esc(S.me.nom || '')}">`}
       <div class="row"><div><label for="bp">${esc(t('people'))}</label><select id="bp" name="persones">${opts(6)}</select></div>
       <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
         ${['familia','amic','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
@@ -1699,8 +1700,16 @@ function bookDlg(d, h) {
   $dlg.querySelector('[data-close]').onclick = closeDlg;
   f.onsubmit = async e => {
     e.preventDefault();
-    const btn = f.querySelector('[type=submit]'); btn.disabled = true;
-    const nom = (S.contacte && S.contacte.nom) || '—';
+    const btn = f.querySelector('[type=submit]');
+    // El nom és el que la Maki necessita per decidir: si no el tenim desat, es demana aquí.
+    let nom = (S.contacte && S.contacte.nom) || '';
+    if (!nom) {
+      nom = (f.nom && f.nom.value.trim()) || '';
+      if (!nom) { document.getElementById('bookErr').textContent = t('errName'); if (f.nom) f.nom.focus(); return; }
+      const tel = (S.contacte && S.contacte.telefon) || '';
+      S.db.saveContacte(nom, tel).then(() => { S.contacte = { ...(S.contacte || {}), nom, telefon: tel }; }).catch(er => console.warn(er));
+    }
+    btn.disabled = true;
     try {
       const vdata = { data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() };
       await S.db.reservar(vdata, Math.min(S.config.capacitat || CAP_MAX, CAP_MAX));
