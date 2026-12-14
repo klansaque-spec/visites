@@ -127,6 +127,8 @@ p{margin:0}
 .pend-row .pend-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel.pend-p{border:2px solid var(--mustard)}
 .pend-p h3{display:flex;align-items:center;gap:8px}
+.upd-bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:200;display:flex;gap:12px;align-items:center;background:var(--ink,#2b2540);color:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:520px;margin:0 auto}
+.upd-bar>span{flex:1;min-width:0;line-height:1.3}.upd-bar b{display:block;font-size:15px}.upd-bar small{display:block;opacity:.85;font-size:13px}.upd-bar .btn{flex:none;background:var(--mustard);color:var(--ink);white-space:nowrap}
 .pend-banner{display:flex;gap:12px;align-items:flex-start;background:var(--mustard-soft);color:var(--mustard-ink);border:2px solid var(--mustard);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;box-shadow:var(--lift)}
 .pend-banner b{display:block;font-size:1.05rem;color:var(--ink)}.pend-banner p{margin:4px 0 0;line-height:1.4}
 .pend-banner .row{margin-top:10px;gap:8px}
@@ -415,6 +417,7 @@ const T = {
     pendTitle:'Peticions per confirmar', pendNone:'No hi ha cap petició pendent.', pendOnlyMaki:'Les confirma la Maki.', pendConfirm:'Confirmar', pendReject:'Rebutjar', pendDone:'Visita confirmada. Li arribarà un avís.',
     rejTitle:'Rebutjar petició', rejBtn:'Rebutjar i avisar', rejDone:'Petició rebutjada. Li arribarà un avís.',
     mot_temps:"No s'ha pogut confirmar a temps", rejAlertT:"No s'ha pogut confirmar la teva petició", confToast:'La teva visita de {dia} a les {h} està confirmada!',
+        updTitle:'Hi ha una versió nova de l\'app', updAuto:'S\'actualitza en uns segons…', updBtn:'Actualitzar ara',
         pb1:'Tens 1 petició per confirmar', pbN:'Tens {n} peticions per confirmar', pbDesc1:'Qui l\'ha demanada espera la teva resposta per saber si pot venir.', pbDescN:'Esperen la teva resposta per saber si poden venir.', pbOther1:'Hi ha 1 petició pendent', pbOtherN:'Hi ha {n} peticions pendents', pbBtn:'Revisar-les ara', pbBtn1:'Revisar-la ara', pbNotif:'Activa els avisos per saber-ho a l\'instant, encara que tinguis l\'app tancada.', newReq:'Nova petició: {nom} · {dia} a les {h}', igTitle:'Instal·la l\'app a l\'iPhone', igLead:'Només cal fer-ho un cop. Tindràs la icona a la pantalla i et podran arribar els avisos.', igInApp:'Primer obre aquest enllaç amb Safari: toca el menú (··· o la brúixola) i tria «Obrir a Safari».', ig1:'Toca el botó Compartir', ig1Safari:'És el quadrat amb la fletxa cap amunt. Si no el veus, toca primer els tres puntets ··· de la barra de baix.', ig1Other:'És el quadrat amb la fletxa cap amunt, a la barra de l\'adreça.', ig2:'Tria «Afegir a la pantalla d\'inici»', ig2b:'Si no hi surt, baixa una mica la llista o toca «Més».', ig3:'Toca «Afegir»', ig3b:'A dalt a la dreta.', ig4:'Obre l\'app des de la nova icona', ig4b:'Entra-hi i fes-hi les peticions des d\'allà, i activa-hi els avisos: l\'app de la icona no comparteix dades amb Safari.', igLater:'Ara no', igOk:'Entesos', installHow:'Com s\'instal·la', 
         limitTitle:'Ja tens {n} visites apuntades', limitMsg:'Per deixar lloc a tothom, es poden tenir fins a {n} visites pendents alhora. Quan en passi una (o n\'anul·lis una), en podràs apuntar una altra.',
     maxLabel:'Visites pendents per persona', maxHelp:'0 = sense límit. Als administradors no els afecta.',
@@ -494,6 +497,7 @@ const T = {
     pendTitle:'Peticiones por confirmar', pendNone:'No hay ninguna petición pendiente.', pendOnlyMaki:'Las confirma Maki.', pendConfirm:'Confirmar', pendReject:'Rechazar', pendDone:'Visita confirmada. Le llegará un aviso.',
     rejTitle:'Rechazar petición', rejBtn:'Rechazar y avisar', rejDone:'Petición rechazada. Le llegará un aviso.',
     mot_temps:"No se ha podido confirmar a tiempo", rejAlertT:"No se ha podido confirmar tu petición", confToast:'¡Tu visita del {dia} a las {h} está confirmada!',
+        updTitle:'Hay una versión nueva de la app', updAuto:'Se actualiza en unos segundos…', updBtn:'Actualizar ahora',
         pb1:'Tienes 1 petición por confirmar', pbN:'Tienes {n} peticiones por confirmar', pbDesc1:'Quien la ha pedido espera tu respuesta para saber si puede venir.', pbDescN:'Esperan tu respuesta para saber si pueden venir.', pbOther1:'Hay 1 petición pendiente', pbOtherN:'Hay {n} peticiones pendientes', pbBtn:'Revisarlas ahora', pbBtn1:'Revisarla ahora', pbNotif:'Activa los avisos para saberlo al instante, aunque tengas la app cerrada.', newReq:'Nueva petición: {nom} · {dia} a las {h}', igTitle:'Instala la app en el iPhone', igLead:'Solo hay que hacerlo una vez. Tendrás el icono en la pantalla y te podrán llegar los avisos.', igInApp:'Primero abre este enlace con Safari: toca el menú (··· o la brújula) y elige «Abrir en Safari».', ig1:'Toca el botón Compartir', ig1Safari:'Es el cuadrado con la flecha hacia arriba. Si no lo ves, toca primero los tres puntitos ··· de la barra de abajo.', ig1Other:'Es el cuadrado con la flecha hacia arriba, en la barra de la dirección.', ig2:'Elige «Añadir a pantalla de inicio»', ig2b:'Si no sale, baja un poco la lista o toca «Más».', ig3:'Toca «Añadir»', ig3b:'Arriba a la derecha.', ig4:'Abre la app desde el nuevo icono', ig4b:'Entra y haz las peticiones desde ahí, y activa los avisos: la app del icono no comparte datos con Safari.', igLater:'Ahora no', igOk:'Entendido', installHow:'Cómo se instala', 
         limitTitle:'Ya tienes {n} visitas apuntadas', limitMsg:'Para dejar sitio a todos, se pueden tener hasta {n} visitas pendientes a la vez. Cuando pase una (o anules una), podrás apuntarte a otra.',
     maxLabel:'Visitas pendientes por persona', maxHelp:'0 = sin límite. No afecta a los administradores.',
@@ -807,6 +811,19 @@ const S = { db:null, me:null, membre:null, contacte:null, config:{...DEFAULT_CON
 const $app = document.getElementById('app');
 const $dlg = document.getElementById('dlg');
 
+let updShown = false;
+function newVersionReady() {
+  if (updShown) return; updShown = true;
+  const bar = document.createElement('div');
+  bar.className = 'upd-bar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = `${ic('refresh')}<span><b>${esc(t('updTitle'))}</b><small>${esc(t('updAuto'))}</small></span><button class="btn sm" type="button">${esc(t('updBtn'))}</button>`;
+  bar.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(bar);
+  // Recarrega sola, però no mentre algú escriu o té un formulari obert.
+  const busy = () => document.querySelector('dialog[open]') || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  const tryReload = () => { if (!busy()) location.reload(); else setTimeout(tryReload, 5000); };
+  setTimeout(tryReload, 4000);
+}
 function toast(msg, ms = 2800) {
   const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite'); d.textContent = msg;
   document.body.appendChild(d); setTimeout(() => d.remove(), ms);
@@ -842,7 +859,14 @@ async function boot() {
   if (c && !DRAFT) localStorage.setItem('visites-codi', c.trim());
   else if (localStorage.getItem('visites-codi') && !DRAFT) { url.searchParams.set('c', localStorage.getItem('visites-codi')); history.replaceState(null, '', url.pathname + url.search + url.hash); }
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
     try { S.swReg = await navigator.serviceWorker.register('./sw.js', { scope: './' }); } catch (e) { console.warn('SW', e); }
+    // Versió nova: el service worker nou pren el control -> avisem i recarreguem.
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) newVersionReady(); });
+    // Buscar versions noves en tornar a l'app i cada 30 minuts (l'app instal·lada pot estar dies oberta).
+    const checkUpd = () => { if (S.swReg) S.swReg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpd(); });
+    setInterval(checkUpd, 30 * 60 * 1000);
   }
   try {
     S.db = DEMO ? makeDemoDB() : await makeFirebaseDB();
