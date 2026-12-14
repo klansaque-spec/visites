@@ -5,6 +5,7 @@ rules_version = '2';
 // - Cadascú només pot anul·lar les seves visites; els administradors, totes.
 // - La capacitat per franja es garanteix aquí (n < capacitat), no al mòbil.
 // - Administradors: documents admins/{email} creats a mà des de la consola.
+// - Les visites noves queden 'pendent' fins que les confirma qui té confirma = true.
 service cloud.firestore {
   match /databases/{db}/documents {
 
@@ -14,6 +15,10 @@ service cloud.firestore {
         && request.auth.token.email != null
         && request.auth.token.email_verified == true
         && exists(/databases/$(db)/documents/admins/$(request.auth.token.email.lower()));
+    }
+    // Qui pot confirmar visites: admins/{email} amb el camp confirma = true (posat a mà des de la consola).
+    function isConfirmador() {
+      return isAdmin() && get(/databases/$(db)/documents/admins/$(request.auth.token.email.lower())).data.get('confirma', false) == true;
     }
     function isMembre() { return signedIn() && exists(/databases/$(db)/documents/membres/$(request.auth.uid)); }
     function canRead() { return isMembre() || isAdmin(); }
@@ -95,13 +100,18 @@ service cloud.firestore {
       allow read: if canRead();
       allow create: if canRead() && validVisita(id);
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if false;
+      // Només qui confirma pot passar una petició a 'confirmada' (i res més).
+      allow update: if isConfirmador()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estat', 'confirmat'])
+        && request.resource.data.estat == 'confirmada';
     }
     function validVisita(id) {
       let d = request.resource.data;
       let c = cfg();
       let dia = diaData(d.data);
-      return d.keys().hasOnly(['data', 'hora', 'n', 'uid', 'nom', 'persones', 'relacio', 'comentari', 'canco', 'creat'])
+      return d.keys().hasOnly(['data', 'hora', 'n', 'uid', 'nom', 'persones', 'relacio', 'comentari', 'canco', 'creat', 'estat'])
+        && d.get('estat', 'pendent') in ['pendent', 'confirmada']
+        && (d.get('estat', 'pendent') == 'pendent' || isConfirmador())
         && (!('canco' in d) || (d.canco is string && d.canco.size() <= 200))
         && d.keys().hasAll(['data', 'hora', 'n', 'uid', 'nom', 'persones'])
         && d.uid == request.auth.uid
@@ -182,6 +192,14 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vista']));
+    }
+
+    // Confirmacions: nota per a l'script d'avisos (avisa la persona i l'esborra).
+    match /confirmacions/{vid} {
+      allow create: if isConfirmador()
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'hora', 'creat'])
+        && exists(/databases/$(db)/documents/visites/$(vid));
+      allow read, update, delete: if false;
     }
 
     match /tokens/{uid} {

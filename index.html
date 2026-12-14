@@ -117,6 +117,16 @@ p{margin:0}
 .tag.n1{background:var(--teal-soft);color:var(--teal-ink)}
 .tag.n2{background:var(--plum-soft);color:var(--plum-ink)}
 .tag.mine{background:var(--cherry);color:#fff}
+.tag.pend{outline:2px dashed var(--mustard);outline-offset:-2px}
+.st-pend{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:700;background:var(--mustard-soft);color:var(--mustard-ink)}
+.st-conf{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:700;background:var(--teal-soft);color:var(--teal-ink)}
+.st-pend .ic,.st-conf .ic{width:14px;height:14px}
+.req-info{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--rs);background:var(--mustard-soft);color:var(--mustard-ink);font-size:.92rem;line-height:1.4}
+.req-list{margin:10px 0 0;padding-left:20px;line-height:1.5}.req-list li{margin-top:6px}
+.pend-row{border-top:1px solid var(--line);padding:12px 0}.pend-row:first-of-type{border-top:none}
+.pend-row .pend-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.panel.pend-p{border:2px solid var(--mustard)}
+.pend-p h3{display:flex;align-items:center;gap:8px}
 .tag.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .tag button{border:none;background:none;color:inherit;padding:8px;margin:-8px -8px -8px -4px;display:flex}
@@ -384,7 +394,13 @@ const T = {
     xlsDate:'Data', xlsDay:'Dia', xlsSlot:'Franja', xlsName:'Nom', xlsPhone:'Telèfon', xlsPeople:'Persones', xlsRel:'Relació', xlsComment:'Comentari',
     nextTitle:'La teva propera visita', nextToday:'Avui', nextTomorrow:'Demà', nextIn:"D'aquí a {n} dies", nextHow:'Com arribar',
     editMe:'Canviar el meu nom o telèfon', editMeTitle:'Les teves dades', editMeHint:'Només les veu la família, per si cal avisar-te.', meSaved:'Dades desades.',
-    limitTitle:'Ja tens {n} visites apuntades', limitMsg:'Per deixar lloc a tothom, es poden tenir fins a {n} visites pendents alhora. Quan en passi una (o n\'anul·lis una), en podràs apuntar una altra.',
+    pendBadge:'Pendent de confirmar', confBadge:'Confirmada', pendShort:'Pendent',
+    reqInfo:"La teva petició quedarà pendent fins que la Maki la confirmi. Rebràs un avís a l'app quan estigui confirmada.", reqBtn:'Enviar petició',
+    reqSentT:'Petició enviada', reqSent1:"Ara la Maki l'ha de confirmar. Mentrestant la plaça queda guardada per a tu.", reqSent2:"Quan la confirmi, rebràs un avís al mòbil i aquí veuràs «Confirmada».", reqSent3:"Si no es pot confirmar com a mínim 3 hores abans, s'anul·larà sola i també t'avisarem.", reqSentNotif:"Activa els avisos perquè t'arribi la confirmació:", reqOk:'Entesos',
+    pendTitle:'Peticions per confirmar', pendNone:'No hi ha cap petició pendent.', pendOnlyMaki:'Les confirma la Maki.', pendConfirm:'Confirmar', pendReject:'Rebutjar', pendDone:'Visita confirmada. Li arribarà un avís.',
+    rejTitle:'Rebutjar petició', rejBtn:'Rebutjar i avisar', rejDone:'Petició rebutjada. Li arribarà un avís.',
+    mot_temps:"No s'ha pogut confirmar a temps", rejAlertT:"No s'ha pogut confirmar la teva petició", confToast:'La teva visita de {dia} a les {h} està confirmada!',
+        limitTitle:'Ja tens {n} visites apuntades', limitMsg:'Per deixar lloc a tothom, es poden tenir fins a {n} visites pendents alhora. Quan en passi una (o n\'anul·lis una), en podràs apuntar una altra.',
     maxLabel:'Visites pendents per persona', maxHelp:'0 = sense límit. Als administradors no els afecta.',
     offlineBar:'Sense connexió: veus les últimes dades desades. Per apuntar-te o anul·lar cal internet.', offlineAct:'Ara no hi ha connexió. Torna-ho a provar quan en tinguis.',
     membersTitle:'Persones amb invitació', membersHint:"Si treus algú, deixarà de veure l'app, se li esborraran les visites pendents i no podrà tornar a entrar amb l'enllaç.", membersLoad:'Veure la llista', membersEmpty:'Encara no hi ha ningú.',
@@ -454,7 +470,13 @@ const T = {
     xlsDate:'Fecha', xlsDay:'Día', xlsSlot:'Franja', xlsName:'Nombre', xlsPhone:'Teléfono', xlsPeople:'Personas', xlsRel:'Relación', xlsComment:'Comentario',
     nextTitle:'Tu próxima visita', nextToday:'Hoy', nextTomorrow:'Mañana', nextIn:'Dentro de {n} días', nextHow:'Cómo llegar',
     editMe:'Cambiar mi nombre o teléfono', editMeTitle:'Tus datos', editMeHint:'Solo los ve la familia, por si hay que avisarte.', meSaved:'Datos guardados.',
-    limitTitle:'Ya tienes {n} visitas apuntadas', limitMsg:'Para dejar sitio a todos, se pueden tener hasta {n} visitas pendientes a la vez. Cuando pase una (o anules una), podrás apuntarte a otra.',
+    pendBadge:'Pendiente de confirmar', confBadge:'Confirmada', pendShort:'Pendiente',
+    reqInfo:"Tu petición quedará pendiente hasta que Maki la confirme. Recibirás un aviso en la app cuando esté confirmada.", reqBtn:'Enviar petición',
+    reqSentT:'Petición enviada', reqSent1:"Ahora Maki tiene que confirmarla. Mientras tanto la plaza queda guardada para ti.", reqSent2:"Cuando la confirme, recibirás un aviso en el móvil y aquí verás «Confirmada».", reqSent3:"Si no se puede confirmar como mínimo 3 horas antes, se anulará sola y también te avisaremos.", reqSentNotif:"Activa los avisos para que te llegue la confirmación:", reqOk:'Entendido',
+    pendTitle:'Peticiones por confirmar', pendNone:'No hay ninguna petición pendiente.', pendOnlyMaki:'Las confirma Maki.', pendConfirm:'Confirmar', pendReject:'Rechazar', pendDone:'Visita confirmada. Le llegará un aviso.',
+    rejTitle:'Rechazar petición', rejBtn:'Rechazar y avisar', rejDone:'Petición rechazada. Le llegará un aviso.',
+    mot_temps:"No se ha podido confirmar a tiempo", rejAlertT:"No se ha podido confirmar tu petición", confToast:'¡Tu visita del {dia} a las {h} está confirmada!',
+        limitTitle:'Ya tienes {n} visitas apuntadas', limitMsg:'Para dejar sitio a todos, se pueden tener hasta {n} visitas pendientes a la vez. Cuando pase una (o anules una), podrás apuntarte a otra.',
     maxLabel:'Visitas pendientes por persona', maxHelp:'0 = sin límite. No afecta a los administradores.',
     offlineBar:'Sin conexión: ves los últimos datos guardados. Para apuntarte o anular hace falta internet.', offlineAct:'Ahora no hay conexión. Vuelve a intentarlo cuando tengas.',
     membersTitle:'Personas con invitación', membersHint:'Si quitas a alguien, dejará de ver la app, se borrarán sus visitas pendientes y no podrá volver a entrar con el enlace.', membersLoad:'Ver la lista', membersEmpty:'Todavía no hay nadie.',
@@ -500,10 +522,10 @@ function sampleDemoData() {
     secret: { codi: 'demo' }, membres: {}, contactes: {}, visites: {}, dies: {}, tokens: {}, feedback: {}, alegries: {} };
   const tel = { Laia: '611 222 333', Pere: '622 333 444', Marta: '633 444 555', Jordi: '644 555 666', 'Núria': '655 666 777', Oriol: '666 777 888', Carla: '677 888 999', Pau: '688 999 000' };
   Object.keys(tel).forEach(n => { db.contactes['x' + n] = { nom: n, telefon: tel[n] }; });
-  const put = (i, h, n, nom, p, rel) => { const d = add(i); db.visites[`${d}_${h}_${n}`] = { data: d, hora: h, n, uid: 'x' + nom, nom, persones: p, relacio: rel || 'amic', comentari: '' }; };
+  const put = (i, h, n, nom, p, rel, est) => { const d = add(i); db.visites[`${d}_${h}_${n}`] = { data: d, hora: h, n, uid: 'x' + nom, nom, persones: p, relacio: rel || 'amic', comentari: '', estat: est || 'confirmada' }; };
   put(-6, 17, 0, 'Laia', 2, 'familia'); put(-5, 18, 0, 'Pere', 1); put(-3, 16, 0, 'Marta', 1); put(-2, 17, 0, 'Laia', 1, 'familia'); put(-1, 18, 0, 'Pere', 1);
   put(1, 16, 0, 'Marta', 1); put(1, 16, 1, 'Jordi', 2); put(1, 17, 0, 'Núria', 1, 'familia'); put(1, 17, 1, 'Oriol', 1); put(1, 18, 0, 'Carla', 3);
-  put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'altres');
+  put(2, 16, 0, 'Carla', 1); put(2, 17, 0, 'Pere', 1); put(3, 18, 0, 'Oriol', 1, 'amic', 'pendent'); put(5, 16, 0, 'Núria', 2, 'familia'); put(5, 17, 0, 'Marta', 1); put(8, 17, 0, 'Pau', 1, 'altres', 'pendent');
   db.cancons = {
     c1: { uid: 'xLaia', nom: 'Laia', canco: 'https://open.spotify.com/track/1L94M3KIu7QluZe63g64rv', nota: 'El primer concert que vam veure junts', creat: Date.now() - 6 * 864e5 },
     c2: { uid: 'xMarta', nom: 'Marta', canco: 'Bruce Springsteen - Thunder Road', nota: '', creat: Date.now() - 3 * 864e5 },
@@ -529,7 +551,7 @@ function makeDemoDB() {
   const sub = f => { listeners.add(f); f(); return () => listeners.delete(f); };
   return {
     demo: true,
-    async init() { return { uid, isAdmin: admin, email: admin ? 'admin@demo' : null, nom: admin ? 'Maki' : '' }; },
+    async init() { return { uid, isAdmin: admin, confirma: admin, email: admin ? 'admin@demo' : null, nom: admin ? 'Maki' : '' }; },
     async getMembre() { return db.membres[uid] || null; },
     async getContacte() { return db.contactes[uid] || null; },
     async join(codi, nom, telefon) {
@@ -545,19 +567,20 @@ function makeDemoDB() {
       const cap = db.config.capacitat;
       for (let n = 0; n < cap; n++) {
         const id = `${v.data}_${v.hora}_${n}`;
-        if (!db.visites[id]) { db.visites[id] = { ...v, n, uid, creat: Date.now() }; save(); return id; }
+        if (!db.visites[id]) { db.visites[id] = { ...v, n, uid, creat: Date.now(), estat: admin ? 'confirmada' : 'pendent' }; save(); return id; }
       }
       throw { code:'full' };
     },
     async cancelar(id) { delete db.visites[id]; save(); },
     async listContactes() { return Object.entries(db.contactes).map(([u, c]) => ({ uid: u, ...c })); },
     async treureMembre(u, vids) { db.bloquejats = db.bloquejats || {}; db.bloquejats[u] = true; delete db.membres[u]; delete db.contactes[u]; vids.forEach(id => delete db.visites[id]); save(); },
-    async anullar(v, motiu, missatge) { db.anulacions = db.anulacions || {}; db.anulacions[v.id + '_' + Date.now()] = { uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, creat: Date.now() }; delete db.visites[v.id]; save(); },
+    async anullar(v, motiu, missatge, tipus) { db.anulacions = db.anulacions || {}; db.anulacions[v.id + '_' + Date.now()] = { uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, ...(tipus ? { tipus } : {}), creat: Date.now() }; delete db.visites[v.id]; save(); },
+    async confirmar(v) { if (db.visites[v.id]) { db.visites[v.id].estat = 'confirmada'; save(); } },
     onMyAnulacions(cb) { return sub(() => cb(Object.entries(db.anulacions || {}).filter(([, a]) => a.uid === uid && !a.vista).map(([id, a]) => ({ id, ...a })))); },
     async veureAnulacio(id) { if (db.anulacions && db.anulacions[id]) { db.anulacions[id].vista = true; save(); } },
     async listAnulacions(from, to) { return Object.entries(db.anulacions || {}).filter(([, a]) => a.data >= from && a.data <= to).map(([id, a]) => ({ id, ...a })); },
     async setFamilia(d, patch) { db.dies[d] = { ...(db.dies[d] || {}), ...patch }; save(); },
-    async adminLogin() { admin = true; localStorage.setItem('visites-demo-admin', '1'); return { uid, isAdmin: true, email:'admin@demo', nom: 'Maki' }; },
+    async adminLogin() { admin = true; localStorage.setItem('visites-demo-admin', '1'); return { uid, isAdmin: true, confirma: true, email:'admin@demo', nom: 'Maki' }; },
     async saveConfig(p) { db.config = { ...db.config, ...p }; save(); },
     async saveDia(d, p) { db.dies[d] = { ...(db.dies[d]||{}), ...p }; save(); },
     async getSecret() { return db.secret.codi; },
@@ -590,16 +613,16 @@ async function makeFirebaseDB() {
   const auth = A.getAuth(app);
   const fs = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
   const D = (...p) => F.doc(fs, ...p);
-  let user = null, isAdmin = false, adminNom = '';
+  let user = null, isAdmin = false, adminNom = '', confirma = false;
 
   const checkAdmin = async () => {
-    isAdmin = false;
+    isAdmin = false; confirma = false;
     if (user && user.email && user.emailVerified) {
-      try { const a = await F.getDoc(D('admins', user.email.toLowerCase())); isAdmin = a.exists(); adminNom = isAdmin ? (a.data().nom || '') : ''; } catch { isAdmin = false; }
+      try { const a = await F.getDoc(D('admins', user.email.toLowerCase())); isAdmin = a.exists(); adminNom = isAdmin ? (a.data().nom || '') : ''; confirma = isAdmin && a.data().confirma === true; } catch { isAdmin = false; }
     }
     return isAdmin;
   };
-  const who = () => ({ uid: user.uid, isAdmin, email: user.email, nom: adminNom });
+  const who = () => ({ uid: user.uid, isAdmin, confirma, email: user.email, nom: adminNom });
 
   return {
     demo: false, app,
@@ -638,7 +661,7 @@ async function makeFirebaseDB() {
           const ok = await F.runTransaction(fs, async tx => {
             const s = await tx.get(ref);
             if (s.exists()) return false;
-            tx.set(ref, { ...v, n, uid: user.uid, creat: F.serverTimestamp() });
+            tx.set(ref, { ...v, n, uid: user.uid, estat: confirma ? 'confirmada' : 'pendent', creat: F.serverTimestamp() });
             return true;
           });
           if (ok) return ref.id;
@@ -664,10 +687,17 @@ async function makeFirebaseDB() {
       vids.forEach(id => b.delete(D('visites', id)));
       await b.commit();
     },
-    async anullar(v, motiu, missatge) {
+    async anullar(v, motiu, missatge, tipus) {
       const b = F.writeBatch(fs);
-      b.set(F.doc(F.collection(fs, 'anulacions')), { vid: v.id, uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, creat: F.serverTimestamp() });
+      b.set(F.doc(F.collection(fs, 'anulacions')), { vid: v.id, uid: v.uid, data: v.data, hora: v.hora, nom: v.nom, motiu, missatge, ...(tipus ? { tipus } : {}), creat: F.serverTimestamp() });
       b.delete(D('visites', v.id)); await b.commit();
+    },
+    // Confirmació de la Maki: marca la visita i deixa una nota perquè l'script avisi la persona.
+    async confirmar(v) {
+      const b = F.writeBatch(fs);
+      b.update(D('visites', v.id), { estat: 'confirmada', confirmat: F.serverTimestamp() });
+      b.set(D('confirmacions', v.id), { uid: v.uid, data: v.data, hora: v.hora, creat: F.serverTimestamp() });
+      await b.commit();
     },
     onMyAnulacions(cb) {
       const q = F.query(F.collection(fs, 'anulacions'), F.where('uid', '==', user.uid));
@@ -838,12 +868,19 @@ function subRange() {
   const lo = [ms, from, ws, ymd(addDays(now, -7))].sort()[0];
   return { from: lo, to: me > to ? me : to };
 }
+const isConf = v => v && v.estat === 'confirmada';
+// Si tinc l'app oberta i la Maki confirma una visita meva, ho dic a l'instant.
+function notifyConfirmed(nova) {
+  if (!S.me || S.adminMode) return;
+  const prev = new Map(S.visites.map(v => [v.id, v]));
+  nova.forEach(v => { const o = prev.get(v.id); if (v.uid === S.me.uid && o && !isConf(o) && isConf(v)) toast(t('confToast', { dia: weekday(v.data), h: pad(v.hora) + ':00' }), 6000); });
+}
 function subscribeRange() {
   rangeUnsubs.forEach(f => f && f());
   const { from, to } = subRange();
   rangeUnsubs = [
     S.db.onDies(from, to, d => { S.dies = d; render(); }),
-    S.db.onVisites(from, to, v => { S.visites = v; render(); }),
+    S.db.onVisites(from, to, v => { notifyConfirmed(v); S.visites = v; render(); }),
   ];
 }
 
@@ -1102,9 +1139,12 @@ function playSong(txt) {
 }
 
 const markOf = v => { const m = v && S.marques[v.id]; return m && (!m.uid || m.uid === v.uid) ? m : null; };
+function estatBadge(v) {
+  return isConf(v) ? `<span class="st-conf">${ic('check')}${esc(t('confBadge'))}</span>` : `<span class="st-pend">${ic('clock')}${esc(t('pendBadge'))}</span>`;
+}
 function visitStatus(v) {
   const m = markOf(v), p = S.presencia[`${v.data}_${v.hora}`];
-  const parts = [];
+  const parts = [estatBadge(v)];
   if (p) parts.push(`<span class="pres">${ic('heart')}${esc(t('willBe', { nom: p.nom || t('adminFallback') }))}</span>`);
   else if (m) parts.push(`<span class="seen">${ic('check')}${esc(t('seenBy', { nom: m.nom || t('adminFallback') }))}</span>`);
   return parts.length ? `<div style="margin-top:4px">${parts.join(' ')}</div>` : '';
@@ -1187,13 +1227,13 @@ function dayCard(d, admin) {
       const label = `${esc(mine && !admin ? t('you') : v.nom)}${v.persones > 1 ? ' · ' + v.persones : ''}`;
       const seen = !!markOf(v);
       const del = admin ? `<button class="seen-btn${seen ? ' on' : ''}" aria-pressed="${seen}" aria-label="${esc(t('btnSeen'))}" data-act="seen" data-id="${esc(v.id)}">${ic('check')}</button><button aria-label="${esc(t('deleteQ', { nom: v.nom }))}" data-act="adminDel" data-id="${esc(v.id)}" data-nom="${esc(v.nom)}">${ic('x')}</button>` : '';
-      return `<span class="tag n${(v.n || 0) % 3}${mine ? ' mine' : ''}${pop}">${label}${del}</span>`;
+      return `<span class="tag n${(v.n || 0) % 3}${mine ? ' mine' : ''}${isConf(v) ? '' : ' pend'}${pop}" title="${esc(isConf(v) ? t('confBadge') : t('pendBadge'))}">${label}${del}</span>`;
     }).join('');
     const fam = isFamily(d, h);
     let action;
     if (admin) action = `<span class="badge">${vs.length}/${cap}</span>`;
     else if (fam && !mineHere) action = `<span class="badge fam">${esc(t('famBadge'))}</span>`;
-    else if (mineHere) action = `<span class="badge in">${ic('check')}${esc(t('youreIn'))}</span>`;
+    else if (mineHere) action = isConf(vs.find(v => v.uid === S.me.uid)) ? `<span class="badge in">${ic('check')}${esc(t('youreIn'))}</span>` : `<span class="st-pend">${ic('clock')}${esc(t('pendShort'))}</span>`;
     else if (freeN <= 0) action = `<span class="badge">${esc(t('full'))}</span>`;
     else action = `<button class="btn sm" data-act="book" data-d="${d}" data-h="${h}">${esc(t('signUp'))}</button>`;
     const freeTxt = (!admin && freeN > 0 && !mineHere && !vs.length) ? `<span class="hole">${esc(t(freeN === 1 ? 'freeN' : 'freeNs', { n: freeN }))}</span>` : '';
@@ -1202,6 +1242,25 @@ function dayCard(d, admin) {
     const presBtn = admin ? `<button class="btn ghost sm pres-btn" data-act="pres" data-sid="${d}_${h}">${esc(pres ? t('btnWontBe') : t('btnWillBe'))}</button><button class="btn ghost sm pres-btn${fam ? ' on' : ''}" data-act="fam" data-d="${d}" data-h="${h}">${esc(fam ? t('famOff') : t('famOn'))}</button>` : '';
     const famTxt = fam ? `<span class="fam-tag">${ic('heart')}${esc(t('famSlot'))}</span>` : '';
     html += `<div class="slot${admin ? ' adm-s' : ''}"><div class="t-h">${pad(h)}:00<small>${esc(t('until'))} ${endTime(h)}</small></div><div class="names">${famTxt}${tags}${fam ? '' : freeTxt}${presTxt}</div><div class="slot-act">${action}${presBtn}</div></div>`;
+  });
+  return html + `</div>`;
+}
+
+function pendingRequests() {
+  const n = new Date(), t0 = today();
+  return S.visites.filter(v => !isConf(v) && (v.data > t0 || (v.data === t0 && v.hora > n.getHours())))
+    .sort((a, b) => (a.data + pad(a.hora) + (a.n || 0)).localeCompare(b.data + pad(b.hora) + (b.n || 0)));
+}
+function pendingPanel() {
+  const list = pendingRequests();
+  let html = `<div class="panel pend-p" style="margin-bottom:14px"><h3>${ic('clock')}${esc(t('pendTitle'))}${list.length ? ` (${list.length})` : ''}</h3>`;
+  if (!S.me.confirma && list.length) html += `<p class="fine" style="margin-top:4px">${esc(t('pendOnlyMaki'))}</p>`;
+  if (!list.length) return html + `<p class="muted" style="margin-top:6px">${esc(t('pendNone'))}</p></div>`;
+  list.forEach(v => {
+    html += `<div class="pend-row"><b>${esc(v.nom)}</b>${v.persones > 1 ? ` · ${esc(t('people1', { n: v.persones }))}` : ''}${v.relacio ? ` · ${esc(t('rel_' + v.relacio))}` : ''}
+      <div class="muted cap" style="font-size:.92rem">${esc(dayLabel(v.data))} · ${slotLabel(v.hora)}</div>
+      ${v.comentari ? `<div class="fine" style="margin-top:4px">“${esc(v.comentari)}”</div>` : ''}
+      ${S.me.confirma ? `<div class="pend-act"><button class="btn teal sm" data-act="pendOk" data-id="${esc(v.id)}">${ic('check')}${esc(t('pendConfirm'))}</button><button class="btn ghost sm" data-act="pendNo" data-id="${esc(v.id)}">${ic('x')}${esc(t('pendReject'))}</button></div>` : ''}</div>`;
   });
   return html + `</div>`;
 }
@@ -1224,7 +1283,7 @@ function viewAdmin() {
   const tabs = `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.admTab === 'cal'}" data-act="tab" data-t="cal">${ic('cal')}${esc(t('tabCal'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'dies'}" data-act="tab" data-t="dies">${ic('heart')}${esc(t('tabDies'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'sum'}" data-act="tab" data-t="sum">${ic('chart')}${esc(t('tabSum'))}</button></div>`;
   if (S.admTab === 'dies') return shell() + `<main class="page">${tabs}<div class="resum">${viewGestio()}</div>${footerAdmin()}</main>`;
   if (S.admTab === 'sum') return shell() + `<main class="page">${tabs}<div class="resum">${viewResum()}</div>${footerAdmin()}</main>`;
-  const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(true) + `<div style="margin-top:14px">${dayCard(S.selDay, true)}</div>`;
+  const left = pendingPanel() + `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(true) + `<div style="margin-top:14px">${dayCard(S.selDay, true)}</div>`;
   let right = `<h2 class="sec-h">${ic('users')}${esc(t('adminTitle'))}</h2><div class="adm">`;
   const an = notifBlock(true); if (an) right += `<div class="panel">${an.replace('class="info"', 'class="info" style="margin-top:0"')}</div>`;
   right += `<div class="panel"><h3>${ic('link')}${esc(t('invite'))}</h3><p class="fine" style="margin-top:6px">${esc(t('inviteDesc'))}</p>
@@ -1407,16 +1466,16 @@ function suggDlg() {
 
 // ---------- Anul·lació amb motiu (admin) ----------
 const MOTIUS = ['salut', 'estabilitat', 'familia', 'altres'];
-function anulDlg(v, motiuDefecte) {
-  openDlg(`<h3>${esc(t('anulTitle'))}</h3><p class="muted"><b>${esc(v.nom)}</b> · <span class="cap">${esc(dayLabel(v.data))}</span> · ${slotLabel(v.hora)}</p>
+function anulDlg(v, motiuDefecte, rebuig) {
+  openDlg(`<h3>${esc(t(rebuig ? 'rejTitle' : 'anulTitle'))}</h3><p class="muted"><b>${esc(v.nom)}</b> · <span class="cap">${esc(dayLabel(v.data))}</span> · ${slotLabel(v.hora)}</p>
     <form data-dlg="anul"><label>${esc(t('anulMotiu'))}</label><div class="fb-opts">${MOTIUS.map(m => `<label class="mot"><input type="radio" name="motiu" value="${m}" ${m === (motiuDefecte || 'salut') ? 'checked' : ''}> ${esc(t('mot_' + m))}</label>`).join('')}</div>
     <label for="anm">${esc(t('anulMsg'))}</label><textarea id="anm" name="missatge" maxlength="400" placeholder="${esc(t('anulMsgPh'))}"></textarea>
     <p class="fine">${esc(t('anulHint'))}</p>
-    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn cherry" type="submit">${esc(t('anulBtn'))}</button></div></form>`);
+    <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn cherry" type="submit">${esc(t(rebuig ? 'rejBtn' : 'anulBtn'))}</button></div></form>`);
   const f = $dlg.querySelector('form'); $dlg.querySelector('[data-close]').onclick = closeDlg;
   f.onsubmit = async e => {
     e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true;
-    try { const msg = f.missatge.value.trim(); await S.db.anullar(v, f.motiu.value, msg); closeDlg(); toast(t('anulDone')); contactDlg(v, msg); }
+    try { const msg = f.missatge.value.trim(); await S.db.anullar(v, f.motiu.value, msg, rebuig ? 'rebuig' : undefined); closeDlg(); toast(t(rebuig ? 'rejDone' : 'anulDone')); if (!rebuig) contactDlg(v, msg); }
     catch (er) { console.warn(er); toast(t('err')); b.disabled = false; }
   };
 }
@@ -1434,7 +1493,7 @@ function showAnulacio() {
   if (S.adminMode || $dlg.open) return;
   const a = S.anul.find(x => !S.anulShown[x.id]); if (!a) return;
   S.anulShown[a.id] = true;
-  openDlg(`<div class="anul-alert">${ic('bell', 'lg')}<h3>${esc(t('anulAlertT'))}</h3></div>
+  openDlg(`<div class="anul-alert">${ic('bell', 'lg')}<h3>${esc(t(a.tipus === 'rebuig' ? 'rejAlertT' : 'anulAlertT'))}</h3></div>
     <p><span class="cap">${esc(dayLabel(a.data))}</span> · ${slotLabel(a.hora)}</p>
     <p style="margin-top:8px"><b>${esc(t('anulMotiu'))}:</b> ${esc(t('mot_' + (a.motiu || 'altres')))}</p>
     ${a.missatge ? `<p class="nota" style="display:block">“${esc(a.missatge)}”</p>` : ''}
@@ -1562,8 +1621,9 @@ function bookDlg(d, h) {
       <div><label for="br">${esc(t('relation'))}</label><select id="br" name="relacio">
         ${['familia','amic','altres'].map(r => `<option value="${r}">${esc(t('rel_' + r))}</option>`).join('')}</select></div></div>
       <label for="bc">${esc(t('comment'))}</label><textarea id="bc" name="comentari" maxlength="300" placeholder="${esc(t('commentPh'))}"></textarea>
+      ${S.me.confirma ? '' : `<div class="req-info">${ic('clock')}<span>${esc(t('reqInfo'))}</span></div>`}
       <div class="err" id="bookErr"></div>
-      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(t('confirm'))}</button></div>
+      <div class="dlg-actions"><button type="button" class="btn ghost" data-close>${esc(t('cancel'))}</button><button class="btn" type="submit">${esc(S.me.confirma ? t('confirm') : t('reqBtn'))}</button></div>
     </form>`);
   const f = $dlg.querySelector('form');
   $dlg.querySelector('[data-close]').onclick = closeDlg;
@@ -1574,13 +1634,24 @@ function bookDlg(d, h) {
     try {
       const vdata = { data: d, hora: h, nom, persones: +f.persones.value, relacio: f.relacio.value, comentari: f.comentari.value.trim() };
       await S.db.reservar(vdata, Math.min(S.config.capacitat || CAP_MAX, CAP_MAX));
-      S.justBooked = { d, h, at: Date.now() }; closeDlg(); toast(t('booked')); render(); setTimeout(render, 1700);
+      S.justBooked = { d, h, at: Date.now() }; closeDlg(); render(); setTimeout(render, 1700);
+      if (S.me.confirma) toast(t('booked')); else reqSentDlg(d, h);
     } catch (er) {
       console.warn(er);
       document.getElementById('bookErr').textContent = er.code === 'full' ? t('slotTaken') : er.code === 'denied' ? t('bookDenied') : (er.code === 'unavailable' || !navigator.onLine) ? t('offlineAct') : t('err');
       btn.disabled = false;
     }
   };
+}
+
+function reqSentDlg(d, h) {
+  const notifOk = S.db.demo || (('Notification' in self) && Notification.permission === 'granted' && localStorage.getItem('visites-notif') === '1');
+  openDlg(`<div class="anul-alert" style="color:var(--mustard-ink)">${ic('clock', 'lg')}<h3>${esc(t('reqSentT'))}</h3></div>
+    <p><span class="cap">${esc(dayLabel(d))}</span> · ${slotLabel(h)}</p>
+    <ul class="req-list"><li>${esc(t('reqSent1'))}</li><li>${esc(t('reqSent2'))}</li><li>${esc(t('reqSent3'))}</li></ul>
+    ${notifOk ? '' : `<p class="fine" style="margin-top:12px">${esc(t('reqSentNotif'))}</p><button class="btn teal sm" data-act="notif" style="margin-top:6px">${ic('bell')}${esc(t('notifOn'))}</button>`}
+    <div class="dlg-actions"><button class="btn" data-ok>${esc(t('reqOk'))}</button></div>`);
+  $dlg.querySelector('[data-ok]').onclick = closeDlg;
 }
 
 function editDayDlg(d) {
@@ -1663,6 +1734,8 @@ document.addEventListener('click', async e => {
     else if (act === 'playSong') playSong(el.dataset.song);
     else if (act === 'addSong') songDlg();
     else if (act === 'delSong') { if (await confirmDlg(t('songDelQ'), t('songDel'))) await S.db.delCanco(el.dataset.id); }
+    else if (act === 'pendOk') { const v = S.visites.find(x => x.id === el.dataset.id); if (v && S.me.confirma) { el.disabled = true; try { await S.db.confirmar(v); toast(t('pendDone')); } catch (er) { console.warn(er); toast(t('err')); el.disabled = false; } } }
+    else if (act === 'pendNo') { const v = S.visites.find(x => x.id === el.dataset.id); if (v && S.me.confirma) anulDlg(v, 'salut', true); }
     else if (act === 'seen') { const id = el.dataset.id, v = S.visites.find(x => x.id === id); await S.db.setMarca(id, !markOf(v), S.me.nom || '', v && v.uid); }
     else if (act === 'pres') { const sid = el.dataset.sid; await S.db.setPresencia(sid, !S.presencia[sid], S.me.nom || ''); }
     else if (act === 'resetDemo') { localStorage.removeItem('visites-demo-db'); localStorage.removeItem('visites-demo-admin'); localStorage.removeItem('visites-fb-hide'); location.reload(); }

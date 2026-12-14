@@ -2,6 +2,9 @@
 
 - Visitant: avís el dia abans a partir de les 20 h i avís 2 hores abans.
 - Administradors: resum de les visites de l'endemà, un cop al dia a partir de les 20 h.
+- Peticions: avís als admins quan n'arriba una; avís a la persona quan la Maki la confirma
+  o la rebutja; les peticions noves ('pendent') que no s'han confirmat 3 hores abans s'anul·len soles.
+  (Les visites antigues sense camp 'estat' es mostren pendents però no s'anul·len soles.)
 
 És "de recuperació": si GitHub s'endarrereix o se salta una execució, la següent
 envia el que faltava. Cada avís es marca (avis1 / avis2) perquè no es repeteixi.
@@ -32,7 +35,13 @@ TXT = {
         "baixa": "{nom} s'ha desapuntat · {dia} {d} a les {h1}",
         "anul_t": "Visita anul·lada",
         "anul": "S'ha anul·lat la teva visita de {dia} a les {h1}. Motiu: {motiu}. Obre l'app per veure'n més.",
-        "mot": {"salut": "salut", "estabilitat": "estabilitat", "familia": "preferència familiar", "altres": "altres motius"},
+        "mot": {"salut": "salut", "estabilitat": "estabilitat", "familia": "preferència familiar", "altres": "altres motius", "temps": "no s'ha pogut confirmar a temps"},
+        "peti_t": "Nova petició de visita",
+        "peti": "{nom}{pers} · {dia} {d} de {h1} a {h2}. Cal confirmar-la a l'app.",
+        "conf_t": "Visita confirmada",
+        "conf": "La teva visita de {dia} a les {h1} està confirmada. Fins aviat!",
+        "rebuig_t": "Petició no confirmada",
+        "rebuig": "No s'ha pogut confirmar la teva petició de {dia} a les {h1}. Motiu: {motiu}. Pots triar un altre moment a l'app.",
     },
     "es": {
         "dia": "Recuerda: mañana {dia} tienes visita de {h1} a {h2}.",
@@ -47,7 +56,13 @@ TXT = {
         "baixa": "{nom} se ha borrado · {dia} {d} a las {h1}",
         "anul_t": "Visita anulada",
         "anul": "Se ha anulado tu visita del {dia} a las {h1}. Motivo: {motiu}. Abre la app para ver más.",
-        "mot": {"salut": "salud", "estabilitat": "estabilidad", "familia": "preferencia familiar", "altres": "otros motivos"},
+        "mot": {"salut": "salud", "estabilitat": "estabilidad", "familia": "preferencia familiar", "altres": "otros motivos", "temps": "no se ha podido confirmar a tiempo"},
+        "peti_t": "Nueva petición de visita",
+        "peti": "{nom}{pers} · {dia} {d} de {h1} a {h2}. Hay que confirmarla en la app.",
+        "conf_t": "Visita confirmada",
+        "conf": "Tu visita del {dia} a las {h1} está confirmada. ¡Hasta pronto!",
+        "rebuig_t": "Petición no confirmada",
+        "rebuig": "No se ha podido confirmar tu petición del {dia} a las {h1}. Motivo: {motiu}. Puedes elegir otro momento en la app.",
     },
 }
 DIES = {
@@ -118,14 +133,27 @@ def main():
             print(f"error enviant un avís: {type(e).__name__}")
         return 0
 
+    # Peticions sense confirmar 3 hores abans: s'anul·len soles i s'avisa la persona (via 'anulacions').
+    for doc in db.collection("visites").where("data", ">=", s_avui).stream():
+        v = doc.to_dict()
+        if v.get("estat") != "pendent":
+            continue
+        y, m, d = map(int, v["data"].split("-"))
+        if datetime(y, m, d, v["hora"], tzinfo=TZ) - now <= timedelta(hours=3):
+            db.collection("anulacions").add({"vid": doc.id, "uid": v.get("uid"), "data": v["data"], "hora": v["hora"],
+                                             "nom": v.get("nom", ""), "motiu": "temps", "tipus": "rebuig", "missatge": "",
+                                             "creat": firestore.SERVER_TIMESTAMP})
+            doc.reference.delete()
+            print("petició sense confirmar anul·lada")
+
     visites = list(db.collection("visites").where("data", "in", [s_avui, s_dema]).stream())
     enviats = 0
     for doc in visites:
         v = doc.to_dict()
         y, m, d = map(int, v["data"].split("-"))
         inici = datetime(y, m, d, v["hora"], tzinfo=TZ)
-        if now >= inici:
-            continue
+        if now >= inici or v.get("estat") != "confirmada":
+            continue  # els recordatoris només per a visites confirmades
         uid = v.get("uid")
         L = lang(uid)
         h1, h2 = hh(v["hora"]), fi(v["hora"])
@@ -151,7 +179,7 @@ def main():
     estat_ref = db.document("config/estat")
     estat = estat_ref.get().to_dict() or {}
     if now.hour >= 20 and estat.get("resum") != s_avui:
-        de_dema = sorted((x.to_dict() for x in visites if x.to_dict()["data"] == s_dema),
+        de_dema = sorted((x.to_dict() for x in visites if x.to_dict()["data"] == s_dema and x.to_dict().get("estat") == "confirmada"),
                          key=lambda x: (x["hora"], x.get("n", 0)))
         for uid, tk in list(tokens.items()):
             if not tk.get("admin"):
@@ -180,8 +208,9 @@ def main():
             for uid in admins:
                 L = lang(uid)
                 pers = f" ({v['persones']})" if v.get("persones", 1) > 1 else ""
-                enviats += send(uid, TXT[L]["nova"].format(nom=v.get("nom", ""), pers=pers, dia=DIES[L][dt.weekday()], d=d,
-                                                           h1=hh(v["hora"]), h2=fi(v["hora"])), title=TXT[L]["nova_t"])
+                k = "nova" if v.get("estat") == "confirmada" else "peti"
+                enviats += send(uid, TXT[L][k].format(nom=v.get("nom", ""), pers=pers, dia=DIES[L][dt.weekday()], d=d,
+                                                      h1=hh(v["hora"]), h2=fi(v["hora"])), title=TXT[L][k + "_t"])
         doc.reference.update({"avisAdmin": True})
 
     # Validació suau: avisar el visitant quan un admin marca "Vist" o "Jo hi seré"
@@ -219,8 +248,18 @@ def main():
         if an.get("data", "") >= s_avui and an.get("uid"):
             L = lang(an["uid"]); y, m, d = map(int, an["data"].split("-"))
             wd = datetime(y, m, d, tzinfo=TZ).weekday()
-            enviats += send(an["uid"], TXT[L]["anul"].format(dia=DIES[L][wd], h1=hh(an["hora"]), motiu=TXT[L]["mot"].get(an.get("motiu"), an.get("motiu", ""))), title=TXT[L]["anul_t"])
+            k = "rebuig" if an.get("tipus") == "rebuig" else "anul"
+            enviats += send(an["uid"], TXT[L][k].format(dia=DIES[L][wd], h1=hh(an["hora"]), motiu=TXT[L]["mot"].get(an.get("motiu"), an.get("motiu", ""))), title=TXT[L][k + "_t"])
         adoc.reference.update({"notif": True})
+
+    # Confirmacions de la Maki: avisar la persona i esborrar la nota
+    for cdoc in db.collection("confirmacions").stream():
+        cf = cdoc.to_dict()
+        if cf.get("data", "") >= s_avui and cf.get("uid") and isinstance(cf.get("hora"), int):
+            L = lang(cf["uid"]); y, m, d = map(int, cf["data"].split("-"))
+            wd = datetime(y, m, d, tzinfo=TZ).weekday()
+            enviats += send(cf["uid"], TXT[L]["conf"].format(dia=DIES[L][wd], h1=hh(cf["hora"])), title=TXT[L]["conf_t"])
+        cdoc.reference.delete()
 
     # Visitants que anul·len la seva pròpia visita: avisar els administradors i esborrar la nota
     for bdoc in db.collection("baixes").stream():
