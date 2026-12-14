@@ -127,6 +127,15 @@ p{margin:0}
 .pend-row .pend-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel.pend-p{border:2px solid var(--mustard)}
 .pend-p h3{display:flex;align-items:center;gap:8px}
+.pend-banner{display:flex;gap:12px;align-items:flex-start;background:var(--mustard-soft);color:var(--mustard-ink);border:2px solid var(--mustard);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;box-shadow:var(--lift)}
+.pend-banner b{display:block;font-size:1.05rem;color:var(--ink)}.pend-banner p{margin:4px 0 0;line-height:1.4}
+.pend-banner .row{margin-top:10px;gap:8px}
+.tab-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--mustard);color:var(--wool);font-size:.75rem;font-weight:800;margin-left:4px}
+.ig-steps{list-style:none;margin:12px 0 0;padding:0}
+.ig-steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.ig-n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--wool);color:#fff;display:grid;place-items:center;font-weight:800}
+.ig-steps b .ic{vertical-align:-5px;margin-left:4px}.ig-steps p{margin:3px 0 0}
+.ig-warn{margin-top:12px;padding:10px 12px;border-radius:var(--rs);background:var(--cherry-soft);color:var(--cherry-ink);font-size:.92rem}
 .tag.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .tag button{border:none;background:none;color:inherit;padding:8px;margin:-8px -8px -8px -4px;display:flex}
@@ -400,6 +409,7 @@ const T = {
     pendTitle:'Peticions per confirmar', pendNone:'No hi ha cap petició pendent.', pendOnlyMaki:'Les confirma la Maki.', pendConfirm:'Confirmar', pendReject:'Rebutjar', pendDone:'Visita confirmada. Li arribarà un avís.',
     rejTitle:'Rebutjar petició', rejBtn:'Rebutjar i avisar', rejDone:'Petició rebutjada. Li arribarà un avís.',
     mot_temps:"No s'ha pogut confirmar a temps", rejAlertT:"No s'ha pogut confirmar la teva petició", confToast:'La teva visita de {dia} a les {h} està confirmada!',
+        pb1:'Tens 1 petició per confirmar', pbN:'Tens {n} peticions per confirmar', pbDesc1:'Qui l\'ha demanada espera la teva resposta per saber si pot venir.', pbDescN:'Esperen la teva resposta per saber si poden venir.', pbOther1:'Hi ha 1 petició pendent', pbOtherN:'Hi ha {n} peticions pendents', pbBtn:'Revisar-les ara', pbBtn1:'Revisar-la ara', pbNotif:'Activa els avisos per saber-ho a l\'instant, encara que tinguis l\'app tancada.', newReq:'Nova petició: {nom} · {dia} a les {h}', igTitle:'Instal·la l\'app a l\'iPhone', igLead:'Només cal fer-ho un cop. Tindràs la icona a la pantalla i et podran arribar els avisos.', igInApp:'Primer obre aquest enllaç amb Safari: toca el menú (··· o la brúixola) i tria «Obrir a Safari».', ig1:'Toca el botó Compartir', ig1Safari:'És el quadrat amb la fletxa cap amunt. Si no el veus, toca primer els tres puntets ··· de la barra de baix.', ig1Other:'És el quadrat amb la fletxa cap amunt, a la barra de l\'adreça.', ig2:'Tria «Afegir a la pantalla d\'inici»', ig2b:'Si no hi surt, baixa una mica la llista o toca «Més».', ig3:'Toca «Afegir»', ig3b:'A dalt a la dreta.', ig4:'Obre l\'app des de la nova icona', ig4b:'Entra-hi i fes-hi les peticions des d\'allà, i activa-hi els avisos: l\'app de la icona no comparteix dades amb Safari.', igLater:'Ara no', igOk:'Entesos', installHow:'Com s\'instal·la', 
         limitTitle:'Ja tens {n} visites apuntades', limitMsg:'Per deixar lloc a tothom, es poden tenir fins a {n} visites pendents alhora. Quan en passi una (o n\'anul·lis una), en podràs apuntar una altra.',
     maxLabel:'Visites pendents per persona', maxHelp:'0 = sense límit. Als administradors no els afecta.',
     offlineBar:'Sense connexió: veus les últimes dades desades. Per apuntar-te o anul·lar cal internet.', offlineAct:'Ara no hi ha connexió. Torna-ho a provar quan en tinguis.',
@@ -476,6 +486,7 @@ const T = {
     pendTitle:'Peticiones por confirmar', pendNone:'No hay ninguna petición pendiente.', pendOnlyMaki:'Las confirma Maki.', pendConfirm:'Confirmar', pendReject:'Rechazar', pendDone:'Visita confirmada. Le llegará un aviso.',
     rejTitle:'Rechazar petición', rejBtn:'Rechazar y avisar', rejDone:'Petición rechazada. Le llegará un aviso.',
     mot_temps:"No se ha podido confirmar a tiempo", rejAlertT:"No se ha podido confirmar tu petición", confToast:'¡Tu visita del {dia} a las {h} está confirmada!',
+        pb1:'Tienes 1 petición por confirmar', pbN:'Tienes {n} peticiones por confirmar', pbDesc1:'Quien la ha pedido espera tu respuesta para saber si puede venir.', pbDescN:'Esperan tu respuesta para saber si pueden venir.', pbOther1:'Hay 1 petición pendiente', pbOtherN:'Hay {n} peticiones pendientes', pbBtn:'Revisarlas ahora', pbBtn1:'Revisarla ahora', pbNotif:'Activa los avisos para saberlo al instante, aunque tengas la app cerrada.', newReq:'Nueva petición: {nom} · {dia} a las {h}', igTitle:'Instala la app en el iPhone', igLead:'Solo hay que hacerlo una vez. Tendrás el icono en la pantalla y te podrán llegar los avisos.', igInApp:'Primero abre este enlace con Safari: toca el menú (··· o la brújula) y elige «Abrir en Safari».', ig1:'Toca el botón Compartir', ig1Safari:'Es el cuadrado con la flecha hacia arriba. Si no lo ves, toca primero los tres puntitos ··· de la barra de abajo.', ig1Other:'Es el cuadrado con la flecha hacia arriba, en la barra de la dirección.', ig2:'Elige «Añadir a pantalla de inicio»', ig2b:'Si no sale, baja un poco la lista o toca «Más».', ig3:'Toca «Añadir»', ig3b:'Arriba a la derecha.', ig4:'Abre la app desde el nuevo icono', ig4b:'Entra y haz las peticiones desde ahí, y activa los avisos: la app del icono no comparte datos con Safari.', igLater:'Ahora no', igOk:'Entendido', installHow:'Cómo se instala', 
         limitTitle:'Ya tienes {n} visitas apuntadas', limitMsg:'Para dejar sitio a todos, se pueden tener hasta {n} visitas pendientes a la vez. Cuando pase una (o anules una), podrás apuntarte a otra.',
     maxLabel:'Visitas pendientes por persona', maxHelp:'0 = sin límite. No afecta a los administradores.',
     offlineBar:'Sin conexión: ves los últimos datos guardados. Para apuntarte o anular hace falta internet.', offlineAct:'Ahora no hay conexión. Vuelve a intentarlo cuando tengas.',
@@ -882,7 +893,7 @@ function subscribeRange() {
   const { from, to } = subRange();
   rangeUnsubs = [
     S.db.onDies(from, to, d => { S.dies = d; render(); }),
-    S.db.onVisites(from, to, v => { notifyConfirmed(v); S.visites = v; render(); }),
+    S.db.onVisites(from, to, v => { notifyConfirmed(v); notifyNewRequests(v); S.visites = v; S.visLoaded = true; render(); updateBadge(); }),
   ];
 }
 
@@ -915,6 +926,8 @@ const IC = {
   brush:'<path d="M12 21a9 9 0 1 1 0-18c4.97 0 9 3.6 9 8a4 4 0 0 1-4 4h-2a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  share:'<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/>',
+  plusSq:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
   note:'<path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   heart:'<path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/>',
   x:'<path d="M18 6L6 18M6 6l12 12"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
@@ -981,6 +994,7 @@ function render() {
   if (v === 'main' && S.adminMode) afterAdminRender();
   syncMusic();
   if (v === 'main' && !S.adminMode && S.anul.length) setTimeout(showAnulacio, 0);
+  if ((v === 'join' || (v === 'main' && !S.adminMode)) && isIOS && !isStandalone && !S.igShown) setTimeout(maybeIosGuide, 800);
 }
 let pendingRender = false, lastHtml = '';
 document.addEventListener('focusout', () => { if (pendingRender) setTimeout(() => { if (pendingRender) { pendingRender = false; render(); } }, 300); });
@@ -1040,7 +1054,7 @@ function viewMain() {
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(false);
   let right = feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
   right += myVisitsBlock() + arriveBlock() + songsBlock() + installBlock();
-  return shell() + `<main class="page">${nextVisitBlock()}<div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
+  return shell() + `<main class="page">${pendBanner()}${nextVisitBlock()}<div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
 
 // ---------- Calendari: la manta ----------
@@ -1090,7 +1104,7 @@ function monthGrid(admin) {
 
 function installBlock() {
   if (isStandalone) return '';
-  return `<div class="panel install" style="margin-top:14px">${ic('phone', 'lg')}<div><b>${esc(t('install'))}</b><p class="fine" style="margin-top:4px">${esc(isIOS ? t('iosInstall') : t('installAndroid'))}</p></div></div>`;
+  return `<div class="panel install" style="margin-top:14px">${ic('phone', 'lg')}<div><b>${esc(t('install'))}</b><p class="fine" style="margin-top:4px">${esc(isIOS ? t('igLead') : t('installAndroid'))}</p>${isIOS ? `<button class="btn teal sm" style="margin-top:8px" data-act="iosGuide">${ic('share')}${esc(t('installHow'))}</button>` : ''}</div></div>`;
 }
 
 // ---------- Cançons que li recorden (recomanades en apuntar-se) ----------
@@ -1268,6 +1282,59 @@ function pendingPanel() {
   return html + `</div>`;
 }
 
+// Avís ben visible a dalt quan hi ha peticions per confirmar (s'actualitza a l'instant).
+function pendBanner() {
+  if (!S.me || !S.me.isAdmin) return '';
+  const n = pendingRequests().length;
+  if (!n) return '';
+  const notifOk = S.db.demo || (('Notification' in self) && Notification.permission === 'granted' && localStorage.getItem('visites-notif') === '1');
+  if (!S.me.confirma) return `<div class="pend-banner" role="status">${ic('clock', 'lg')}<div><b>${esc(t(n === 1 ? 'pbOther1' : 'pbOtherN', { n }))}</b><p>${esc(t('pendOnlyMaki'))}</p>
+    <div class="row wrap"><button class="btn ghost sm" data-act="goPend">${esc(t(n === 1 ? 'pbBtn1' : 'pbBtn'))}</button></div></div></div>`;
+  return `<div class="pend-banner" role="alert">${ic('clock', 'lg')}<div><b>${esc(t(n === 1 ? 'pb1' : 'pbN', { n }))}</b><p>${esc(t(n === 1 ? 'pbDesc1' : 'pbDescN'))}</p>
+    <div class="row wrap"><button class="btn sm" data-act="goPend">${ic('check')}${esc(t(n === 1 ? 'pbBtn1' : 'pbBtn'))}</button></div>
+    ${notifOk ? '' : `<p class="fine" style="margin-top:10px">${esc(t('pbNotif'))}</p><div class="row wrap"><button class="btn teal sm" data-act="notif">${ic('bell')}${esc(t('notifOn'))}</button></div>`}</div></div>`;
+}
+// Número a la icona de l'app (iPhone/Android instal·lada) amb les peticions per confirmar.
+function updateBadge() {
+  if (!S.me || !S.me.confirma || !('setAppBadge' in navigator)) return;
+  const n = pendingRequests().length;
+  (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+}
+// Si tinc l'app oberta i arriba una petició nova, ho dic a l'instant.
+const creatMs = v => { const c = v && v.creat; return !c ? Date.now() : c.toMillis ? c.toMillis() : typeof c === 'number' ? c : (Date.parse(c) || 0); };
+function notifyNewRequests(nova) {
+  if (!S.me || !S.me.isAdmin || !S.visLoaded) return;
+  const prev = new Set(S.visites.map(v => v.id));
+  nova.forEach(v => { if (!prev.has(v.id) && !isConf(v) && v.uid !== S.me.uid && Date.now() - creatMs(v) < 10 * 60e3) toast(t('newReq', { nom: v.nom || '—', dia: weekday(v.data), h: pad(v.hora) + ':00' }), 7000); });
+}
+
+// ---------- Guia per instal·lar l'app a l'iPhone ----------
+const iosInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\//i.test(navigator.userAgent);
+const iosOtherBrowser = /CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent);
+function iosGuideDlg() {
+  S.igShown = true;
+  const step = (n, title, desc, icon) => `<li><span class="ig-n">${n}</span><div><b>${esc(title)}${icon ? ic(icon) : ''}</b><p class="fine">${esc(desc)}</p></div></li>`;
+  openDlg(`<div class="anul-alert" style="color:var(--wool)">${ic('phone', 'lg')}<h3>${esc(t('igTitle'))}</h3></div>
+    <p>${esc(t('igLead'))}</p>
+    ${iosInApp ? `<p class="ig-warn">${esc(t('igInApp'))}</p>` : ''}
+    <ol class="ig-steps">
+      ${step(1, t('ig1'), t(iosOtherBrowser ? 'ig1Other' : 'ig1Safari'), 'share')}
+      ${step(2, t('ig2'), t('ig2b'), 'plusSq')}
+      ${step(3, t('ig3'), t('ig3b'))}
+      ${step(4, t('ig4'), t('ig4b'))}
+    </ol>
+    <div class="dlg-actions"><button class="btn ghost" data-later>${esc(t('igLater'))}</button><button class="btn" data-ok>${esc(t('igOk'))}</button></div>`);
+  const done = () => { localStorage.setItem('visites-ig', String(Date.now())); closeDlg(); };
+  $dlg.querySelector('[data-ok]').onclick = done;
+  $dlg.querySelector('[data-later]').onclick = done;
+}
+// Es mostra sola la primera vegada (i cada 3 dies) a l'iPhone si l'app no està instal·lada.
+function maybeIosGuide() {
+  if (!isIOS || isStandalone || S.igShown || $dlg.open) return;
+  if (Date.now() - (+localStorage.getItem('visites-ig') || 0) < 3 * 864e5) return;
+  iosGuideDlg();
+}
+
 function viewAdminLogin(err = '') {
   return `<div class="hello"><div class="bar"><span></span>${langChip()}</div><div class="hello-in">
     ${blanketArt()}<h1>${esc(t('admin'))}</h1><p class="lead">${esc(t('adminLogin'))}</p>
@@ -1283,9 +1350,9 @@ function viewAdmin() {
   const capH = c.horesCap || c.hores;
   const hoursChecksCap = Array.from({ length: 14 }, (_, i) => i + 8).map(h =>
     `<label><input type="checkbox" name="hc" value="${h}" ${capH.includes(h) ? 'checked' : ''}> ${pad(h)}–${pad(h+1)}</label>`).join('');
-  const tabs = `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.admTab === 'cal'}" data-act="tab" data-t="cal">${ic('cal')}${esc(t('tabCal'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'dies'}" data-act="tab" data-t="dies">${ic('heart')}${esc(t('tabDies'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'sum'}" data-act="tab" data-t="sum">${ic('chart')}${esc(t('tabSum'))}</button></div>`;
-  if (S.admTab === 'dies') return shell() + `<main class="page">${tabs}<div class="resum">${viewGestio()}</div>${footerAdmin()}</main>`;
-  if (S.admTab === 'sum') return shell() + `<main class="page">${tabs}<div class="resum">${viewResum()}</div>${footerAdmin()}</main>`;
+  const tabs = `<div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${S.admTab === 'cal'}" data-act="tab" data-t="cal">${ic('cal')}${esc(t('tabCal'))}${pendingRequests().length ? `<span class="tab-n">${pendingRequests().length}</span>` : ''}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'dies'}" data-act="tab" data-t="dies">${ic('heart')}${esc(t('tabDies'))}</button><button class="tab" role="tab" aria-selected="${S.admTab === 'sum'}" data-act="tab" data-t="sum">${ic('chart')}${esc(t('tabSum'))}</button></div>`;
+  if (S.admTab === 'dies') return shell() + `<main class="page">${tabs}${pendBanner()}<div class="resum">${viewGestio()}</div>${footerAdmin()}</main>`;
+  if (S.admTab === 'sum') return shell() + `<main class="page">${tabs}${pendBanner()}<div class="resum">${viewResum()}</div>${footerAdmin()}</main>`;
   const left = pendingPanel() + `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(true) + `<div style="margin-top:14px">${dayCard(S.selDay, true)}</div>`;
   let right = `<h2 class="sec-h">${ic('users')}${esc(t('adminTitle'))}</h2><div class="adm">`;
   const an = notifBlock(true); if (an) right += `<div class="panel">${an.replace('class="info"', 'class="info" style="margin-top:0"')}</div>`;
@@ -1718,6 +1785,11 @@ document.addEventListener('click', async e => {
       else if (S.me.isAdmin) { S.adminMode = true; if (S.view !== 'main') startData(); render(); }
       else { S.prevView = S.view; S.view = 'adminLogin'; render(); }
     }
+    else if (act === 'goPend') {
+      S.adminMode = true; S.admTab = 'cal'; if (S.view !== 'main') startData(); render();
+      setTimeout(() => { const p = document.querySelector('.pend-p'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    }
+    else if (act === 'iosGuide') iosGuideDlg();
     else if (act === 'backFromLogin') { S.view = S.prevView || 'main'; render(); }
     else if (act === 'google') {
       try {
