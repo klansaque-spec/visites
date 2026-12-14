@@ -242,6 +242,10 @@ dialog .row{align-items:flex-end}
 .nav-btns .btn{text-decoration:none}
 .park{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .park-h{display:flex;align-items:center;gap:8px}
+.review .stars{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}
+.review .stars svg{width:34px;height:34px;fill:#f5b301;stroke:#c98a00;stroke-width:1.2}
+.review .joke{font-weight:700;margin-top:6px}
+.review .btn{text-decoration:none;margin-top:12px;width:100%;justify-content:center}
 .moto{display:flex;align-items:center;gap:8px;margin:10px 0 8px;background:var(--teal-soft);color:var(--teal-ink);border-radius:12px;padding:8px 12px;font-size:.9rem;font-weight:600}
 .park-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .park-n{width:28px;height:28px;border-radius:50%;background:var(--wool);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex:none}
@@ -382,6 +386,7 @@ const T = {
     anulTitle:"Anul·lar visita", anulMotiu:"Motiu", anulMsg:"Missatge per a la persona (opcional)", anulMsgPh:"Ex.: avui necessita descansar, ho podem deixar per a un altre dia?", anulHint:"Li arribarà un avís al mòbil i ho veurà en obrir l'app.", anulBtn:"Anul·lar i avisar", anulDone:"Visita anul·lada. Rebrà un avís al mòbil i en obrir l'app.",
     mot_salut:"Salut", mot_estabilitat:"Estabilitat", mot_familia:"Preferència familiar", mot_altres:"Altres motius",
     anulAlertT:"S'ha anul·lat una visita teva", anulAlertHint:"Pots triar un altre dia al calendari. Gràcies per entendre-ho!", anulOk:"Entesos",
+    revTitle:'Valora el centre', revText:'Si estàs content de com el cuiden, pots deixar una ressenya del centre a Google. És totalment voluntari…', revJoke:'…però si hi poses 5 estrelles, millor 😄', revBtn:'Valorar a Google', revLabel:'Enllaç de ressenyes de Google (opcional)', revHelp:'A Google Maps, obre el centre → Ressenyes → «Escriu una ressenya» → Compartir, i enganxa aquí l\'enllaç. Si el deixes buit, s\'obrirà la fitxa del centre a Maps.',
     arrTitle:"Com arribar", parkTitle:"On aparcar", parkIntro:"Al centre no hi ha aparcament. En cotxe, et recomanem aquests carrers:", parkMoto:"En moto, cap problema: es pot aparcar a prop de l'entrada.", locLabel:"Ubicació (per al mapa)", locHelp:"Nom o adreça tal com el trobaries a Google Maps.",
     tabDies:"Gestió de dies", gThisWeek:"Aquesta setmana", gNextWeek:"Setmana vinent", gFamSlots:"franges de família", gFreeSlots:"franges lliures", gAnul:"anul·lacions", gFamDay:"Dia de família", gFamHours:"Família: {h}", gFamDayOn:"Dia de família", gFamDayOff:"Treure dia de família", gOpen:"Obrir dia", gClose:"Tancar dia",
     weekendHours:"Franges de dissabte i diumenge", seenBy:"{nom} ho ha vist", willBe:"{nom} hi serà", btnSeen:"Marcar com a vista", btnWillBe:"Jo hi seré", btnWontBe:"Ja no hi seré",
@@ -460,6 +465,7 @@ const T = {
     anulTitle:"Anular visita", anulMotiu:"Motivo", anulMsg:"Mensaje para la persona (opcional)", anulMsgPh:"Ej.: hoy necesita descansar, ¿lo dejamos para otro día?", anulHint:"Le llegará un aviso al móvil y lo verá al abrir la app.", anulBtn:"Anular y avisar", anulDone:"Visita anulada. Recibirá un aviso en el móvil y al abrir la app.",
     mot_salut:"Salud", mot_estabilitat:"Estabilidad", mot_familia:"Preferencia familiar", mot_altres:"Otros motivos",
     anulAlertT:"Se ha anulado una visita tuya", anulAlertHint:"Puedes elegir otro día en el calendario. ¡Gracias por entenderlo!", anulOk:"Entendido",
+    revTitle:'Valora el centro', revText:'Si estás contento de cómo lo cuidan, puedes dejar una reseña del centro en Google. Es totalmente voluntario…', revJoke:'…pero si le pones 5 estrellas, mejor 😄', revBtn:'Valorar en Google', revLabel:'Enlace de reseñas de Google (opcional)', revHelp:'En Google Maps, abre el centro → Reseñas → «Escribir una reseña» → Compartir, y pega aquí el enlace. Si lo dejas vacío, se abrirá la ficha del centro en Maps.',
     arrTitle:"Cómo llegar", parkTitle:"Dónde aparcar", parkIntro:"En el centro no hay aparcamiento. En coche, te recomendamos estas calles:", parkMoto:"En moto, ningún problema: se puede aparcar cerca de la entrada.", locLabel:"Ubicación (para el mapa)", locHelp:"Nombre o dirección tal como lo encontrarías en Google Maps.",
     tabDies:"Gestión de días", gThisWeek:"Esta semana", gNextWeek:"Semana que viene", gFamSlots:"franjas de familia", gFreeSlots:"franjas libres", gAnul:"anulaciones", gFamDay:"Día de familia", gFamHours:"Familia: {h}", gFamDayOn:"Día de familia", gFamDayOff:"Quitar día de familia", gOpen:"Abrir día", gClose:"Cerrar día",
     weekendHours:"Franjas de sábado y domingo", seenBy:"{nom} lo ha visto", willBe:"{nom} estará", btnSeen:"Marcar como vista", btnWillBe:"Estaré yo", btnWontBe:"Ya no estaré",
@@ -932,6 +938,7 @@ const IC = {
   plusSq:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
   note:'<path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   heart:'<path d="M19.5 12.6L12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/>',
+  star:'<path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/>',
   x:'<path d="M18 6L6 18M6 6l12 12"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
   edit:'<path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4"/>', send:'<path d="M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3"/>',
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -1055,7 +1062,7 @@ function viewJoin(err = '') {
 function viewMain() {
   const left = `<h2 class="sec-h">${ic('cal')}${esc(t('calendar'))}</h2>` + monthGrid(false);
   let right = feedbackBlock() + (selectableDay(S.selDay, false) ? dayCard(S.selDay, false) : `<div class="panel"><p class="muted">${esc(t('pickDay'))}</p></div>`);
-  right += myVisitsBlock() + arriveBlock() + songsBlock() + installBlock();
+  right += myVisitsBlock() + arriveBlock() + reviewBlock() + songsBlock() + installBlock();
   return shell() + `<main class="page">${pendBanner()}${nextVisitBlock()}<div class="cols"><section>${left}</section><section>${right}</section></div>${footerAdmin()}</main>`;
 }
 
@@ -1377,6 +1384,8 @@ function viewAdmin() {
     <p class="fine" style="margin-top:6px">${esc(t('songHelp'))}</p>
     <label for="lloc">${esc(t('locLabel'))}</label><input id="lloc" name="ubicacio" type="text" maxlength="150" value="${esc(c.ubicacio || '')}">
     <p class="fine" style="margin-top:6px">${esc(t('locHelp'))}</p>
+    <label for="lrev">${esc(t('revLabel'))}</label><input id="lrev" name="resenyes" type="text" inputmode="url" maxlength="400" value="${esc(c.resenyes || '')}" placeholder="https://…">
+    <p class="fine" style="margin-top:6px">${esc(t('revHelp'))}</p>
     <label for="lpark">${esc(t('parkLabel'))}</label><textarea id="lpark" name="parking" maxlength="600">${esc((c.parking || []).join('\n'))}</textarea>
     <label for="photoIn">${esc(t('photo'))}</label><div class="photo-pick">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : ''}<input type="file" accept="image/*" id="photoIn"></div>
     <button class="btn" style="margin-top:14px" type="submit">${esc(t('save'))}</button></form></div>`;
@@ -1622,6 +1631,19 @@ function arriveBlock() {
       ${park.map((c, i) => `<div class="park-row"><span class="park-n">${i + 1}</span><span class="park-s">${esc(c.replace(/,\s*El Masnou$/i, ''))}</span>
         <a class="chip-l" href="${gmapsDir(c)}" target="_blank" rel="noopener">Maps</a><a class="chip-l teal" href="${wazeNav(c)}" target="_blank" rel="noopener">Waze</a></div>`).join('')}
     </div>
+  </div>`;
+}
+
+function reviewBlock() {
+  const q = S.config.ubicacio, url = S.config.resenyes || (q ? `https://www.google.com/maps/search/?api=1&query=${enc(q)}` : '');
+  if (!url || !/^https:\/\//.test(url)) return '';
+  const star = `<svg viewBox="0 0 24 24" aria-hidden="true">${IC.star}</svg>`;
+  return `<h2 class="sec-h" style="margin-top:22px">${ic('star')}${esc(t('revTitle'))}</h2>
+  <div class="panel review">
+    <div class="stars" role="img" aria-label="5/5">${star.repeat(5)}</div>
+    <p>${esc(t('revText'))}</p>
+    <p class="joke">${esc(t('revJoke'))}</p>
+    <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${ic('star')}${esc(t('revBtn'))}</a>
   </div>`;
 }
 
@@ -1878,7 +1900,7 @@ document.addEventListener('submit', async e => {
       btn.disabled = true;
       const canco = f.canco.value.trim();
       if (canco && !spotifyEmbed(canco)) { toast(t('songErr')); btn.disabled = false; f.canco.focus(); return; }
-      const p = { titol: f.titol.value.trim() || 'Visites', missatge: f.missatge.value.trim(), canco, ubicacio: f.ubicacio.value.trim(), parking: f.parking.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6) };
+      const p = { titol: f.titol.value.trim() || 'Visites', missatge: f.missatge.value.trim(), canco, ubicacio: f.ubicacio.value.trim(), resenyes: /^https:\/\//.test(f.resenyes.value.trim()) ? f.resenyes.value.trim() : '', parking: f.parking.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6) };
       const file = document.getElementById('photoIn').files[0];
       if (file) p.foto = await resizeImage(file, 640, 0.82);
       document.activeElement && document.activeElement.blur();
