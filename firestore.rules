@@ -202,6 +202,17 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Missatge (opcional) de qui confirma: només el llegeixen la persona de la visita i els admins.
+    match /missatges/{vid} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create, update: if isConfirmador()
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'hora', 'text', 'nom', 'creat'])
+        && request.resource.data.uid == get(/databases/$(db)/documents/visites/$(vid)).data.uid
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 400
+        && request.resource.data.nom is string && request.resource.data.nom.size() <= 60;
+      allow delete: if isAdmin();
+    }
+
     match /tokens/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid && canRead()

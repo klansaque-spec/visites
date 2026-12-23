@@ -258,7 +258,11 @@ def main():
         if cf.get("data", "") >= s_avui and cf.get("uid") and isinstance(cf.get("hora"), int):
             L = lang(cf["uid"]); y, m, d = map(int, cf["data"].split("-"))
             wd = datetime(y, m, d, tzinfo=TZ).weekday()
-            enviats += send(cf["uid"], TXT[L]["conf"].format(dia=DIES[L][wd], h1=hh(cf["hora"])), title=TXT[L]["conf_t"])
+            body = TXT[L]["conf"].format(dia=DIES[L][wd], h1=hh(cf["hora"]))
+            ms = db.document(f"missatges/{cdoc.id}").get().to_dict() or {}
+            if ms.get("text") and ms.get("uid") == cf["uid"]:
+                body += f"\n{ms.get('nom') or 'Maki'}: {ms['text']}"
+            enviats += send(cf["uid"], body, title=TXT[L]["conf_t"])
         cdoc.reference.delete()
 
     # Visitants que anul·len la seva pròpia visita: avisar els administradors i esborrar la nota
